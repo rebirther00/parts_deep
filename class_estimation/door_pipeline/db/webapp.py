@@ -1498,6 +1498,64 @@ def partno_for(pn, cls, radar):
     return p
 
 
+# 목록 표(.tbl.tall)의 행 안 버튼(확정·제외 등)을 눌러도 페이지를 다시 읽지 않고 그 행만 갱신한다 — 표 안쪽 스크롤이 맨 위로
+# 돌아가지 않게(/options 2026-11-30, /inference 2026-12-03). 행은 <tr data-sid="…"> 여야 한다.
+# 서버 응답(처리 뒤 같은 필터로 다시 그린 그 페이지)에서 같은 data-sid 행을 찾아 셀을 바꾸고, 필터에서 빠진 행은 지운다.
+# 사진 칸(keep_cell 번째, 0부터)은 그대로 둔다(다시 읽으면 행 높이가 잠깐 줄어 스크롤이 흔들린다). 실패하면 기존 방식(폼 전송)으로 넘어간다.
+# 처리 결과 문구는 페이지 맨 위(화면 밖일 수 있다)와 함께 화면 아래에 잠깐 띄운다.
+ROW_UPDATE_JS = """<script>
+(function () {
+  var box = document.querySelector('.tbl.tall');
+  if (!box || !window.fetch || !window.DOMParser) return;
+  var KEEP = __KEEP__;
+  function toast(f) {
+    var old = document.getElementById('row-toast'); if (old) old.remove();
+    var t = document.importNode(f, true); t.id = 'row-toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;margin:0;max-width:90vw;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, t.classList.contains('err') ? 8000 : 3500);
+  }
+  box.addEventListener('submit', function (ev) {
+    var form = ev.target, btn = ev.submitter, tr = form.closest('tr[data-sid]');
+    if (!tr || !btn || form.dataset.plain) return;
+    ev.preventDefault();
+    var body = new FormData(form); body.append(btn.name, btn.value);
+    var buttons = form.querySelectorAll('button'); buttons.forEach(function (b) { b.disabled = true; });
+    // form.action 은 쓰지 않는다 — name="action" 인 버튼이 있는 폼(세션 제외)에서는 주소가 아니라 그 버튼이 나온다
+    fetch(form.getAttribute('action'), { method: 'POST', body: body, credentials: 'same-origin' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      if (!doc.querySelector('.tbl.tall')) throw new Error('unexpected page');
+      var fresh = doc.querySelector('tr[data-sid="' + tr.dataset.sid + '"]');
+      if (!fresh) tr.remove();
+      else {
+        for (var i = tr.cells.length - 1; i >= 0; i--) if (i !== KEEP) tr.cells[i].replaceWith(document.importNode(fresh.cells[i], true));
+        tr.style.cssText = fresh.style.cssText;
+      }
+      ['main > h1', 'main > .cards'].forEach(function (sel) {
+        var cur = document.querySelector(sel), nw = doc.querySelector(sel);
+        if (cur && nw) cur.replaceWith(document.importNode(nw, true));
+      });
+      document.querySelectorAll('main > .flash').forEach(function (f) { f.remove(); });
+      var h1 = document.querySelector('main > h1'), msgs = doc.querySelectorAll('main > .flash');
+      msgs.forEach(function (f) { h1.before(document.importNode(f, true)); });
+      if (msgs.length) toast(msgs[msgs.length - 1]);
+    }).catch(function () {
+      buttons.forEach(function (b) { b.disabled = false; });
+      form.dataset.plain = '1'; form.requestSubmit(btn);
+    });
+  });
+})();
+</script>
+"""
+
+
+def row_update_js(keep_cell):
+    return ROW_UPDATE_JS.replace("__KEEP__", str(int(keep_cell)))
+
+
 OPTIONS = """
 <h1>옵션(레이더)·품번 확인 <span class="muted small">RR·RH 세션 {{ rows|length }}개 표시</span></h1>
 <p class="small muted">자동 판정 = 홀 랜드마크 6점 도어 좌표계에 CAD 브래킷 홀 2개를 투영해 어두운 홀 유무를 규칙으로 검사(<code>partno/radar_check.py</code>).
@@ -1521,7 +1579,7 @@ OPTIONS = """
 <div class="tbl tall wrap"><table>
 <tr><th>세션</th><th>클래스</th><th>브래킷 크롭 (판정 프레임 6장)</th><th>자동 판정</th><th>확정</th><th>품번</th><th>{{ '' if readonly else '확정 버튼' }}</th></tr>
 {% for r in rows %}
-<tr>
+<tr data-sid="{{ r.id }}">
   <td><a href="{{ url_for('session_detail', sid=r.id) }}">{{ r.session_dir }}</a><br>
       <span class="pill {{ r.split or 'none' }}">{{ r.split or '미지정' }}</span></td>
   <td>{{ r.cls }}</td>
@@ -1541,7 +1599,7 @@ OPTIONS = """
 </tr>
 {% endfor %}
 </table></div>
-"""
+""" + row_update_js(2)
 
 
 def option_rows(con):
@@ -1814,7 +1872,7 @@ INFERENCE = """
 <div class="tbl tall wrap"><table>
 <tr><th>시각 · 세션</th><th>상태</th><th>판정</th><th>판정 이미지 | 라벨 대표 | 2순위</th><th>확정</th><th>VLM 2차 의견 <span class="muted small">(Claude, 판정 결과 모름)</span></th><th>{{ '' if readonly else '확정 버튼' }}</th></tr>
 {% for r in rows %}
-<tr {{ 'style=opacity:.6' if r.excluded }}>
+<tr data-sid="{{ r.session_id }}" {{ 'style=opacity:.6' if r.excluded }}>
   <td><b>{{ (r.started_at or '')[5:16] }}</b><br><a href="{{ url_for('inference_detail', sid=r.session_id) }}" class="small">{{ r.session_dir }}</a>
       {% if r.split_parent %}<br><span class="pill">복원</span> <span class="muted small">합쳐진 <a href="{{ url_for('inference_detail', sid=r.split_parent) }}">{{ (r.parent_dir or '').split('/')[-1] }}</a> 의 {{ r.split_part }}번째 도어</span>{% endif %}
       {% if r.n_children %}<br><span class="muted small">→ 복원 세션 {{ r.n_children }}개</span>{% endif %}
@@ -1851,7 +1909,7 @@ INFERENCE = """
 </tr>
 {% endfor %}
 </table></div>
-"""
+""" + row_update_js(3)
 
 INFER_DETAIL = """
 <h1>{{ r.session_dir }} <span class="muted small">현장 판정 상세 · <a href="{{ url_for('inference') }}">목록</a>{% if sid %} · <a href="{{ url_for('session_detail', sid=sid) }}">세션 레코드</a>{% endif %}</span></h1>
