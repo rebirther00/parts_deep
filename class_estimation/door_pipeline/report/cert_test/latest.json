@@ -1,0 +1,9 @@
+{
+ "split": "split_20261106.json",
+ "run": "rehearsal_20261106",
+ "mock": "witness_20261203",
+ "infer": "20261203",
+ "witness": null,
+ "witness_split": null,
+ "artifact": "https://claude.ai/artifact/8fYJou9dGZqmcQ25aD8ypY"
+}

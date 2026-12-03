@@ -2,18 +2,20 @@
 
   python tools/cert_eval.py --split report/cert_test/split_20261106.json --tag rehearsal_20261106
   python tools/cert_eval.py --split ... --tag witness_YYYYMMDD           # 입회 당일 재실행(같은 명령)
+  python tools/cert_eval.py --split report/cert_test/infer_20261203.json --tag infer_20261203   # 현장 추론 세션의 저장 프레임 재실행(목록 = tools/cert_infer.py)
 
 산출(report/cert_test/runs/<tag>/):
   frames.csv        프레임별 GT·홀 판정(게이트·D·마진)·CNN 판정(확률)·하이브리드 판정·정오
   sessions.csv      세션별 장수·정답 수·세션 다수결
   results.json      전체 수치(인식율 = 정답 ÷ 전체 테스트 샘플, 보류 포함), 혼동행렬(JSON), 환경·모델 해시·분할 해시·시각
   cm_hole.png / cm_hybrid.png   혼동행렬 그림(보류 열 포함 / 하이브리드)
+  gallery/*.jpg · gallery.json  보류·오판 프레임 사진(tools/cert_gallery.py 가 평가 뒤 자동 생성, 수치와 무관)
 
 지표 정의(협약계획서 p.19): 인식율 = 올바르게 예측된 샘플 총합 / 전체 테스트 샘플 수 (혼동행렬 대각합 / 전체).
   - 홀 판별기 단독: 게이트 미통과(보류)는 분모에 남고 정답이 아님. unknown 판정도 오답.
   - 하이브리드(공식): 홀 판별기가 판정하면 그 값, 보류면 CNN seed916 판정 — 현장 서비스(07/18)와 같은 우선순위.
 """
-import argparse, csv, hashlib, json, os, platform, subprocess, sys, time, collections
+import argparse, csv, hashlib, json, os, pathlib, platform, subprocess, sys, time, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOOR = os.path.dirname(HERE)
@@ -89,6 +91,8 @@ def main():
         d = os.path.join(a.out, a.tag); plot_cms(json.load(open(os.path.join(d, 'results.json'), encoding='utf-8')), d); print('replot', d); return
     assert a.split, '--split 필요'
     split = json.load(open(a.split, encoding='utf-8'))
+    # 목록 파일이 영상 폴더를 지정하면 그쪽을 읽는다(현장 추론 세션 목록 tools/cert_infer.py → datasets_factory_infer). 없으면 수집 데이터 미러.
+    mirror = pathlib.Path(DOOR) / split['mirror'] if split.get('mirror') else bd.MIRROR
     out_dir = os.path.join(a.out, a.tag); os.makedirs(out_dir, exist_ok=True)
     t0 = time.time(); started = time.strftime('%Y-%m-%d %H:%M:%S')
     net, dev = hc.load_model()
@@ -96,9 +100,16 @@ def main():
     classes = sorted({s['class_name'] for s in split['test']})
     rows = []
     sessions = split['test'][:a.limit_sessions] if a.limit_sessions else split['test']
+    no_frames, missing = [], 0
     for si, s in enumerate(sessions):
-        sdir = bd.MIRROR / s['session_dir']
-        rgbs = sorted(p for p in sdir.rglob('rgb_*.png')) if sdir.exists() else []
+        sdir = mirror / s['session_dir']
+        if s.get('files') is not None:      # 목록이 프레임을 직접 지정(분할 복원 세션은 원 세션 폴더의 프레임을 가리킨다)
+            if not s['files']:
+                no_frames.append(s['session_dir']); continue        # 저장 프레임이 없는 세션: 프레임 단위 평가에서 빠짐
+            rgbs = [mirror / f for f in s['files'] if (mirror / f).exists()]
+            missing += len(s['files']) - len(rgbs)
+        else:
+            rgbs = sorted(p for p in sdir.rglob('rgb_*.png')) if sdir.exists() else []
         if not rgbs:
             print(f"  [경고] 로컬 표본 없음: {s['session_dir']}"); continue
         for rp in rgbs:
@@ -112,7 +123,7 @@ def main():
             hole_pred = hr['pred'] if hr['gate'] == 'ok' else None
             c_cls, c_prob, _ = cnn.predict(rgb)
             hyb = hole_pred if hole_pred is not None else c_cls
-            rows.append(dict(session_dir=s['session_dir'], file=os.path.relpath(str(rp), str(bd.MIRROR)), gt=s['class_name'],
+            rows.append(dict(session_dir=s['session_dir'], file=os.path.relpath(str(rp), str(mirror)), gt=s['class_name'],
                              hole_pred=hole_pred, gate=hr['gate'], D_mm=None if hr['D_mm'] is None else round(float(hr['D_mm']), 1),
                              margin_mm=None if hr['margin_mm'] is None else round(float(hr['margin_mm']), 1),
                              cnn_pred=c_cls, cnn_prob=round(float(c_prob), 3), hybrid_pred=hyb,
@@ -120,12 +131,17 @@ def main():
                              correct_hole=int(hole_pred == s['class_name']), correct_hybrid=int(hyb == s['class_name'])))
         if si % 10 == 0:
             print(f"  {si + 1}/{len(sessions)} {s['session_dir']} {time.time() - t0:.0f}s")
+    if no_frames:
+        print(f"  저장 프레임이 없는 세션 {len(no_frames)}개는 프레임 단위 평가에서 빠짐")
+    if missing:
+        print(f"  [경고] 목록에 있으나 로컬에 없는 프레임 {missing}장 — 내려받기를 먼저 끝낼 것(tools/cert_infer.py --pull)")
     n = len(rows)
     judged = [r for r in rows if r['hole_pred'] is not None]
     res = dict(
         kind='cert_eval', tag=a.tag, started_at=started, finished_at=time.strftime('%Y-%m-%d %H:%M:%S'), elapsed_s=round(time.time() - t0, 1),
         split_file=os.path.relpath(a.split, DOOR), split_sha256=sha256(a.split), split_seed=split.get('seed'),
         n_sessions=len(sessions), n_frames=n, classes=classes,
+        mirror=os.path.relpath(str(mirror), DOOR), sessions_without_frames=len(no_frames), frames_missing_local=missing,
         hole=dict(judged=len(judged), judged_rate=round(100.0 * len(judged) / max(1, n), 2), correct=sum(r['correct_hole'] for r in rows),
                   accuracy_all=round(100.0 * sum(r['correct_hole'] for r in rows) / max(1, n), 2),
                   accuracy_judged=round(100.0 * sum(r['correct_hole'] for r in judged) / max(1, len(judged)), 2),
@@ -170,6 +186,12 @@ def main():
     print(f"  홀 + CNN 폴백   : 인식율 {res['hybrid']['accuracy']}% (정답 {res['hybrid']['correct']}/{n}, CNN 사용 {res['hybrid']['from_cnn']}장 중 정답 {res['hybrid']['cnn_correct_when_used']})")
     print(f"  CNN 단독(참고)  : {res['cnn_alone']['accuracy']}%   세션 다수결 {res['sessions']['correct']}/{res['sessions']['n']}")
     print(f"  저장 {out_dir}")
+    try:        # 입회 보고용 보류·오판 사진(결과 수치와 무관, 실패해도 평가 결과는 그대로)
+        import cert_gallery
+        g = cert_gallery.build(out_dir, net=net, dev=dev)
+        print(f"  보류·오판 사진 {g['n_images']}장 → {os.path.join(out_dir, 'gallery')}")
+    except Exception as e:      # noqa: BLE001
+        print(f"  [경고] 보류·오판 사진 생성 실패: {e}")
 
 
 if __name__ == '__main__':

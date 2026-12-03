@@ -1,0 +1,296 @@
+role,session_dir,confirmed_class,pred_class,source,radar,confirmed_radar,service_version,n_frames,note
+scored,20261102/s_144648,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.1.0,10,
+scored,20261102/s_151112,E30_door_LH_RR,E30_door_LH_RR,hole,1,1,0.1.0,3,
+scored,20261103/s_070339,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,10,
+scored,20261103/s_134721,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,3,
+scored,20261103/s_143920,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,10,
+scored,20261103/s_145901,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.1.0,5,
+scored,20261104/s_065840,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.1.0,5,
+scored,20261104/s_145258,E25_door_RH,E25_door_RH,hole,0,0,0.1.0,10,
+scored,20261105/s_070331,E25_door_RH,E25_door_RH,hole,0,0,0.1.0,10,
+scored,20261105/s_072610,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,10,
+scored,20261105/s_082233,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,10,
+scored,20261105/s_103436,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.1.0,10,
+scored,20261105/s_122015,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.1.0,10,
+scored,20261105/s_125405,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.1.0,10,
+scored,20261105/s_133353,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.1.0,10,
+scored,20261105/s_150841,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.1.0,5,
+scored,20261106/s_071946,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.1.0,10,
+scored,20261106/s_083323,E25_door_RH,E25_door_RH,hole,0,0,0.1.0,10,
+scored,20261106/s_091944,E25_door_RH,E25_door_RH,hole,0,0,0.1.0,10,
+scored,20261106/s_094351,E25_door_RH,E25_door_RH,hole,0,0,0.1.0,10,
+scored,20261106/s_100841_p1,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,3,restored from 20261106/s_100841
+scored,20261106/s_100841_p2,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,0,restored from 20261106/s_100841
+scored,20261106/s_100841_p3,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.1.0,0,restored from 20261106/s_100841
+scored,20261106/s_130201,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.1.0,9,
+scored,20261106/s_134836,E25_door_RH,E25_door_RH,hole,1,1,0.1.0,10,
+scored,20261109/s_070419,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.1.0,9,
+scored,20261109/s_071533,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.1.0,10,
+scored,20261109/s_075547,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.1.0,10,
+scored,20261109/s_083220,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,10,
+scored,20261109/s_091820,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,10,
+scored,20261109/s_094223,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261109/s_104315,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261109/s_123851,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,9,
+scored,20261109/s_132800,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,10,
+scored,20261109/s_135159,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,10,
+scored,20261109/s_143917_p2,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,0,restored from 20261109/s_143917
+scored,20261109/s_143917_p3,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,0,restored from 20261109/s_143917
+scored,20261110/s_084853,E30_door_LH_RR,E30_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261110/s_094540,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.0,10,
+scored,20261110/s_102010,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,9,
+scored,20261110/s_104728,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261110/s_122824,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261110/s_125230,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261110/s_133357,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261110/s_142030,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261110/s_150955,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261111/s_070313_p1,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,3,restored from 20261111/s_070313
+scored,20261111/s_070313_p2,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261111/s_070313
+scored,20261111/s_070313_p3,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261111/s_070313
+scored,20261111/s_070313_p4,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261111/s_070313
+scored,20261111/s_070313_p5,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261111/s_070313
+scored,20261111/s_101541,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261111/s_105144,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,9,
+scored,20261111/s_131211,E25_door_LH_RR,E25_door_LH_RR,cnn,,,0.2.0,8,
+scored,20261111/s_134042,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261111/s_144643,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.0,10,
+scored,20261112/s_070203,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261112/s_073406,E25_door_RH,E25_door_RH,hole,1,1,0.2.0,10,
+scored,20261112/s_080520,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261112/s_084810_p1,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261112/s_084810
+scored,20261112/s_084810_p3,E25_door_LH_FRT,E25_door_LH_FRT,hole,,,0.2.0,0,restored from 20261112/s_084810
+scored,20261112/s_095553,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,9,
+scored,20261112/s_102526,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,9,
+scored,20261112/s_105243,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,10,
+scored,20261112/s_123105,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.0,9,
+scored,20261112/s_125753_p3,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,9,restored from 20261112/s_125753
+scored,20261112/s_153002,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261113/s_070217,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261113/s_075336,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261113/s_083820,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.0,10,
+scored,20261113/s_092551,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.0,10,
+scored,20261113/s_095251,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.0,10,
+scored,20261113/s_121410,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261113/s_123954,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.0,8,
+scored,20261113/s_131013,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.0,10,
+scored,20261113/s_134602,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261113/s_143522,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,10,
+scored,20261116/s_074413,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261116/s_082630,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,10,
+scored,20261116/s_085438,E25_door_RH,E25_door_RH,hole,0,0,0.2.0,10,
+scored,20261116/s_093839_p1,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,3,restored from 20261116/s_093839
+scored,20261116/s_093839_p2,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,0,restored from 20261116/s_093839
+scored,20261116/s_093839_p3,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.0,0,restored from 20261116/s_093839
+scored,20261116/s_131045,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261116/s_135102,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,10,
+scored,20261116/s_143420,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.0,9,
+scored,20261116/s_145714,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,10,
+scored,20261117/s_073808,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.0,9,
+scored,20261117/s_081936_p1,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,5,restored from 20261117/s_081936
+scored,20261117/s_081936_p2,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261117/s_081936
+scored,20261117/s_081936_p3,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.0,0,restored from 20261117/s_081936
+scored,20261117/s_100501,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.1,10,
+scored,20261117/s_104717,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.1,10,
+scored,20261117/s_122826,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.1,10,
+scored,20261117/s_125732,E25_door_RH,E25_door_RH,hole,0,0,0.2.1,10,
+scored,20261117/s_135231,E25_door_RH,E25_door_RH,hole,0,0,0.2.1,10,
+scored,20261117/s_143627,E25_door_RH,E25_door_RH,hole,0,0,0.2.1,7,
+scored,20261118/s_070218_p1,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.1,0,restored from 20261118/s_070218
+scored,20261118/s_070218_p2,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.1,0,restored from 20261118/s_070218
+scored,20261118/s_070218_p3,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.1,3,restored from 20261118/s_070218
+scored,20261118/s_095928,E38_door_LH_RR,E38_door_LH_RR,cnn,,,0.2.1,10,
+scored,20261118/s_103456,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.1,10,
+scored,20261118/s_134307,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.1,9,
+scored,20261118/s_145049_p1,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.1,10,restored from 20261118/s_145049
+scored,20261119/s_070136_p1,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.1,0,restored from 20261119/s_070136
+scored,20261119/s_070136_p3,E25_door_RH,E25_door_RH,hole,1,1,0.2.1,0,restored from 20261119/s_070136
+scored,20261119/s_070136_p4,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.1,0,restored from 20261119/s_070136
+scored,20261119/s_070136_p7,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.1,0,restored from 20261119/s_070136
+scored,20261119/s_130435,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261119/s_132753,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261119/s_142616,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261120/s_081710,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261120/s_093033,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261120/s_095936,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261120/s_121853,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261120/s_125453,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261120/s_132620,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261120/s_141856,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261120/s_144134,E25_door_LH_FRT,E25_door_LH_FRT,hole,,,0.2.2,5,
+scored,20261123/s_074706,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261123/s_081716,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261123/s_092239,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,9,
+scored,20261123/s_095115,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261123/s_101812,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,9,
+scored,20261123/s_105237,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261123/s_132131,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261123/s_144344,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261124/s_070317,E30_door_LH_RR,E30_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261124/s_072855,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261124/s_082541,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261124/s_085125,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261124/s_094744,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261124/s_103253,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261124/s_122710,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261124/s_125428,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261124/s_131711,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261124/s_134140,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261124/s_143440,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261124/s_145921,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261125/s_070420,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261125/s_075629,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261125/s_083227,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261125/s_091828,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,9,
+scored,20261125/s_094344,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.2,9,
+scored,20261125/s_130241,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,3,
+scored,20261125/s_130934,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261125/s_142621,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261126/s_073712,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261126/s_083650,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261126/s_093445,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261126/s_103501,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261126/s_123705,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,9,
+scored,20261126/s_130042,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,9,
+scored,20261126/s_132132,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261126/s_135112,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261126/s_143546,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,3,
+scored,20261127/s_070408,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261127/s_075149,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261127/s_082538,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261127/s_091943,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261127/s_094251,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261127/s_100414,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,9,
+scored,20261127/s_104159,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261127/s_132810,E38_door_LH_RR,E38_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261130/s_080257,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261130/s_084016,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261130/s_094209,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261130/s_101219,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261130/s_120655,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261130/s_123307,E25_door_LH_FRT,E25_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261130/s_130206,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261130/s_133301,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261130/s_141750,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261130/s_144138,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261130/s_150645,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261201/s_070244,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261201/s_075652,E25_door_RH,E25_door_RH,hole,0,0,0.2.2,10,
+scored,20261201/s_082824,E23_door_LH_FRT,E23_door_LH_FRT,hole,,,0.2.2,4,
+scored,20261201/s_120812,E25_door_LH_RR,E25_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261201/s_130005,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261201/s_133005,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261201/s_141618,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261201/s_144321,E25_door_LH_RR,E25_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_072855,E30_E38_door_RH,E30_E38_door_RH,hole,1,1,0.2.2,10,
+scored,20261202/s_082431,E30_door_LH_RR,E30_door_LH_RR,hole,1,1,0.2.2,10,
+scored,20261202/s_093841,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_101844,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_120949,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_124505,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_132335,E38_door_LH_RR,E38_door_LH_RR,hole,0,0,0.2.2,10,
+scored,20261202/s_135435,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261202/s_144128,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261202/s_150253,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261203/s_070244,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261203/s_072851,E30_E38_door_RH,E30_E38_door_RH,hole,0,0,0.2.2,10,
+scored,20261203/s_081525,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261203/s_084139,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261203/s_094453,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261203/s_100950,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261203/s_105123,E38_door_LH_FRT,E38_door_LH_FRT,hole,,,0.2.2,10,
+scored,20261203/s_123837,E30_door_LH_FRT,E30_door_LH_FRT,hole,,,0.2.2,10,
+excluded,20261102/s_144415,,,,,,0.1.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261102/s_145702,,E23_door_LH_FRT,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261103/s_132558,,,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261103/s_142022,,,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261104/s_075733,,E25_door_RH,,,,0.1.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261104/s_144602,,E25_door_RH,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261104/s_144935,,E25_door_RH,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261104/s_151538,,E25_door_RH,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261105/s_075606,,E23_door_LH_FRT,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261105/s_085357,,,,,,0.1.0,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261105/s_092921,,E30_E38_door_RH,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261105/s_094203,,E38_door_LH_RR,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261105/s_142141,,E38_door_LH_FRT,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261105/s_144408,,,,,,0.1.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261106/s_070336,,E25_door_LH_RR,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261106/s_075113,,E25_door_RH,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261106/s_100841,,E23_door_LH_FRT,,,,0.1.0,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261106/s_125242,,E25_door_RH,,,,0.1.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261106/s_143948,,E30_door_LH_RR,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261106/s_152200,,E30_door_LH_RR,,,,0.1.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261109/s_101446,,E25_door_LH_RR,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261109/s_143917,,E23_door_LH_FRT,,,,0.2.0,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261109/s_143917_p1,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261110/s_070328,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261110/s_074647,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261110/s_081358,,E30_E38_door_RH,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261110/s_144645,,E30_E38_door_RH,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261111/s_070313,,E30_door_LH_FRT,,,,0.2.0,,도어 5대로 분할 — 초 단위 기록으로 복원
+excluded,20261111/s_123000,,,,,,0.2.0,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261111/s_133656,,E30_E38_door_RH,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261111/s_151552,,E25_door_LH_RR,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261112/s_084810,,E25_door_LH_FRT,,,,0.2.0,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261112/s_084810_p2,,E25_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261112/s_125753,,E23_door_LH_FRT,,,,0.2.0,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261112/s_125753_p1,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261112/s_125753_p2,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261112/s_144500,,E23_door_LH_FRT,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261112/s_151231,,,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261112/s_151848,,,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261112/s_152211,,,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261112/s_152535,,,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261113/s_103614,,E25_door_RH,,,,0.2.0,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261113/s_150219,,E25_door_LH_RR,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261116/s_070916,,E25_door_LH_RR,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261116/s_093839,,E23_door_LH_FRT,,,,0.2.0,,도어 5대로 분할 — 초 단위 기록으로 복원
+excluded,20261116/s_093839_p4,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261116/s_093839_p5,,E23_door_LH_FRT,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261116/s_153105,,E30_E38_door_RH,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261117/s_070217,,E30_E38_door_RH,,,,0.2.0,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261117/s_081936,,E30_door_LH_FRT,,,,0.2.0,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261117/s_151458,,E23_door_LH_FRT,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261118/s_070218,,E23_door_LH_FRT,,,,0.2.1,,도어 3대로 분할 — 초 단위 기록으로 복원
+excluded,20261118/s_083332,,E23_door_LH_FRT,,,,0.2.1,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261118/s_093605,,E38_door_LH_RR,,,,0.2.1,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261118/s_094549,,E38_door_LH_RR,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261118/s_095117,,E30_E38_door_RH,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261118/s_095512,,E30_E38_door_RH,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261118/s_144818,,,,,,0.2.1,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261118/s_145049,,E25_door_LH_RR,,,,0.2.1,,도어 2대로 분할 — 초 단위 기록으로 복원
+excluded,20261118/s_145049_p2,,E25_door_LH_RR,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261119/s_070136,,E38_door_LH_FRT,,,,0.2.1,,도어 8대로 분할 — 초 단위 기록으로 복원
+excluded,20261119/s_070136_p2,,E25_door_RH,,,,0.2.1,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261119/s_070136_p5,,E30_E38_door_RH,,,,0.2.1,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261119/s_070136_p6,,E38_door_LH_FRT,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261119/s_070136_p8,,E38_door_LH_FRT,,,,0.2.1,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261119/s_151226,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261120/s_070443,,,,,,0.2.2,,기타 — 작업 없음. (쉬는 시간)
+excluded,20261120/s_074700,,E30_E38_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261120/s_080336,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261120/s_081241,,,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261120/s_102818,,,,,,0.2.2,,서비스 시험·재시작 중 생성
+excluded,20261120/s_153904,,E25_door_LH_RR,,,,0.2.2,,추론 오류·불안정으로 잘못 등록된 세션
+excluded,20261123/s_070829,,E25_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261123/s_130520,,E30_E38_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261123/s_151634,,E30_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261124/s_125243,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261124/s_125318,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261124/s_152511,,E25_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261125/s_121542,,E30_E38_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261125/s_124719,,E30_E38_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261125/s_125127,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261125/s_125724,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261125/s_150757,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261126/s_070330,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261126/s_100458,,E38_door_LH_RR,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261127/s_085030,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261127/s_131639,,E25_door_RH,,,,0.2.2,,기타 — 작업을 하다가 작업 도중 부재를 제거함.
+excluded,20261127/s_152603,,E30_E38_door_RH,,,,0.2.2,,서비스 시험·재시작 중 생성
+excluded,20261130/s_153637,,E25_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261201/s_073302,,E25_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261201/s_151444,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261202/s_070244,,,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
+excluded,20261202/s_092146,,,,,,0.2.2,,도어 아님 (공구·부품·빈 지그 오검출)
+excluded,20261202/s_153331,,E30_E38_door_RH,,,,0.2.2,,같은 도어가 여러 세션으로 갈린 조각
