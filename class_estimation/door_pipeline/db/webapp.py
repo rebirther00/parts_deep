@@ -1818,6 +1818,120 @@ INFER_EXCLUDE_REASONS = ("추론 오류·불안정으로 잘못 등록된 세션
                          "도어 아님 (공구·부품·빈 지그 오검출)", "서비스 시험·재시작 중 생성", "기타")
 app.jinja_env.globals["exclude_reasons"] = INFER_EXCLUDE_REASONS
 
+# 조각 후보 (2026-12-07, infer_fragments.py): 밑판만 올렸다 내려 조립 상태(홀 6점이 기하 게이트 통과)에 이르지 못한 세션.
+# 지그가 실제로 비어 서비스가 세션을 닫은 것이고 정상 도어 교체도 17~40초라, 서비스에서 합치지 않고 여기서 표시만 한다.
+# frag_kind(piece 조각 후보 · check 확인 필요)는 ingest_infer 가 초 단위 기록으로 계산해 둔다. 다음 세션과의 관계는 VLM 의견이
+# 뒤늦게 들어오고 확정·제외에 따라 달라지므로 그릴 때 계산한다. 미확정 세션에만 표시하고, 제외는 사람이 누른다.
+FRAG_ATTACH_GAP_S = 120                           # 이 시간 안에 같은 형상군 세션이 이어지면 그 세션의 앞 조각으로 본다
+FRAG_REASON_SAME, FRAG_REASON_ELSE = INFER_EXCLUDE_REASONS[1], INFER_EXCLUDE_REASONS[4]      # [조각으로 제외] 가 기록하는 사유
+
+
+def _infer_t(s):
+    return dt.datetime.strptime(s[:19], "%Y-%m-%d %H:%M:%S")
+
+
+def _infer_group(m):
+    """세션의 형상군. 조립 전 밑판에서는 CNN 판정이 틀리므로(12/3 16:49 RH 밑판 → E23 FRT) 확정값 → 홀 판정 → VLM 의견만 믿는다."""
+    if not m:
+        return None
+    if m.get("confirmed_class") in VLM_GROUP:
+        return VLM_GROUP[m["confirmed_class"]]
+    if m.get("source") == "hole" and m.get("pred_class") in VLM_GROUP:
+        return VLM_GROUP[m["pred_class"]]
+    g = (m.get("vlm") or {}).get("group")
+    return g if g in ("FRT", "LH_RR", "RH") else None
+
+
+def infer_frag_view(rows):
+    """현장 판정 행(dict, vlm·n_children 을 채운 뒤) 전체에 조각 표시를 붙인다.
+    m['frag'] — 미확정 세션이 조각 후보(piece)·확인 필요(check)일 때: 종류, 설명, [조각으로 제외] 가 기록할 사유.
+    m['frag_before'] — 같은 형상군 앞 조각이 이어진 세션: 조각 수, 조각 체류 합(분), 합친 체류(분)."""
+    for m in rows:
+        m["frag"] = m["frag_before"] = None
+    seq = sorted((m for m in rows if not m.get("n_children") and m.get("started_at")), key=lambda m: m["started_at"])
+    is_open = lambda m: not m.get("excluded") and m.get("confirmed_class") is None
+    for i in reversed(range(len(seq))):                 # 뒤 세션부터 — 이어진 조각이 끝내 도어가 됐는지(to_door)를 앞 조각이 물려받는다
+        m = seq[i]
+        kind = m.get("frag_kind")
+        if kind not in ("piece", "check") or not is_open(m) or not m.get("ended_at"):
+            continue
+        try:
+            info = json.loads(m.get("frag_info") or "{}")
+        except ValueError:
+            info = {}
+        f = m["frag"] = dict(kind=kind, ok_s=info.get("ok_s") or 0, n=info.get("n") or 0, rel=None, next_sid=None, to_door=False)
+        if kind == "check":
+            f["text"] = f"홀 판정은 났지만 조립 상태로 보인 시간이 {f['ok_s']}초뿐({f['n']}초 중) — 조각일 수 있으니 사진으로 확인"
+            continue
+        nxt = seq[i + 1] if i + 1 < len(seq) else None
+        g0, g1 = _infer_group(m), _infer_group(nxt)
+        same_day = bool(nxt) and nxt["started_at"][:10] == m["started_at"][:10]
+        gap = (_infer_t(nxt["started_at"]) - _infer_t(m["ended_at"])).total_seconds() if nxt else None
+        tag = nxt["session_dir"].split("/")[-1] if nxt else ""
+        reason, detail = FRAG_REASON_ELSE, "조각 후보: 밑판만 올렸다 내림(조립 상태에 못 이름)"
+        if same_day and gap <= FRAG_ATTACH_GAP_S:
+            when = nxt["started_at"][11:16]
+            if g0 and g0 == g1:
+                nf = nxt["frag"] if nxt["frag"] and nxt["frag"]["kind"] == "piece" else None       # 다음 세션도 조각 후보인가
+                f.update(rel="same", next_sid=nxt["session_id"], to_door=(nf is None or nf["to_door"]))
+                text = f"{gap:.0f}초 뒤 같은 형상군({g0}) {'조각' if nf else '세션'} {when} 으로 이어짐"
+                if f["to_door"]:
+                    text += " — 그 도어의 앞 조각으로 보임" if nf is None else " — 이어서 도어가 된 작업의 앞 조각으로 보임"
+                    reason, detail = FRAG_REASON_SAME, f"조각 후보: 조립 상태에 못 이름, {gap:.0f}초 뒤 같은 형상군 세션 {tag} 로 이어짐"
+                else:
+                    text += " — 그 조각도 도어가 되지 못하고 내려감"
+                    detail += f", 같은 형상군 조각 {tag} 로 이어졌으나 도어가 되지 못함"
+            elif g0 and g1:
+                f["rel"] = "diff"
+                text = f"{gap:.0f}초 뒤 다른 형상군({g1}) 세션 {when} 이 시작됨 — 밑판({g0})을 올렸다 내린 것으로 보임"
+                detail += f", 다음 세션 {tag} 는 다른 형상군"
+            else:
+                f["rel"] = "unknown"
+                text = f"{gap:.0f}초 뒤 세션 {when} 이 시작됨 — 형상군을 몰라(VLM 의견 없음) 같은 도어인지는 사진으로 확인"
+        elif same_day:
+            f["rel"] = "far"
+            text = f"다음 세션({nxt['started_at'][11:16]})까지 {gap / 60:.0f}분 비어 있었음 — 밑판을 올렸다 내린 것으로 보임"
+        else:
+            # 그날 마지막 세션: 지그를 비우고 끝났으면 종료 사유가 leave, 밑판을 둔 채 추론 PC 를 껐으면 service_stop(다음 근무일 서비스 시작 때 마감)
+            try:
+                stop = json.loads(m.get("result_json") or "{}").get("stop_reason") or ""
+            except ValueError:
+                stop = ""
+            f["rel"] = "last"
+            if not stop.startswith("service_stop"):
+                text = "그날 마지막 세션 — 밑판을 올렸다 내리고 끝남"
+            elif nxt and g0 and g0 == g1:
+                f.update(rel="same", next_sid=nxt["session_id"], to_door=True)
+                text = (f"그날 마지막 세션 — 밑판을 지그에 둔 채 끝났고 다음 근무일 첫 세션({nxt['started_at'][5:16]})이 같은 형상군({g0})"
+                        " — 그 도어의 앞 조각으로 보임")
+                reason, detail = FRAG_REASON_SAME, f"조각 후보: 조립 상태에 못 이름, 지그에 둔 채 다음 근무일 첫 세션 {nxt['session_dir']}(같은 형상군)로 이어짐"
+            else:
+                text = "그날 마지막 세션 — 밑판을 지그에 둔 채 끝남"
+                detail = "조각 후보: 밑판만 올린 채 그날 마지막 세션으로 끝남(조립 상태에 못 이름)"
+        f.update(text=text, reason=reason, detail=detail, reason_short=("같은 도어 조각" if reason == FRAG_REASON_SAME else "기타(작업 도중 내림)"))
+    for j, m in enumerate(seq):
+        if m["frag"] and m["frag"]["kind"] == "piece":
+            continue
+        items, k = [], j - 1
+        while k >= 0 and seq[k]["frag"] and seq[k]["frag"]["rel"] == "same" and seq[k]["frag"]["next_sid"] == seq[k + 1]["session_id"]:
+            items.append(seq[k])
+            k -= 1
+        if items:
+            mins = sum((x.get("dwell_s") or 0) for x in items) / 60
+            m["frag_before"] = dict(n=len(items), min=round(mins), total=round(mins + (m.get("dwell_s") or 0) / 60),
+                                    items=[dict(sid=x["session_id"], hm=x["started_at"][11:16] if x["started_at"][:10] == m["started_at"][:10]
+                                                else x["started_at"][5:16]) for x in reversed(items)])
+    return rows
+
+
+# 조각 후보 한 번에 제외 — 목록·상세 공용. 기존 제외 동작(act_infer_exclude)에 사유를 채워 보낸다. 템플릿 변수: r(판정 행)
+FRAG_FORM = """{% if r.frag and r.frag.kind == 'piece' and not r.excluded %}
+    <form class="inline" method="post" action="{{ url_for('act_infer_exclude', sid=r.session_id) }}" style="display:flex;margin-bottom:8px">
+      <input type="hidden" name="reason" value="{{ r.frag.reason }}"><input type="hidden" name="detail" value="{{ r.frag.detail }}">
+      <button class="danger" name="action" value="exclude" title="기록할 사유: {{ r.frag.reason }} — {{ r.frag.detail }}">조각으로 제외</button>
+      <span class="muted small">사유: {{ r.frag.reason_short }}</span>
+    </form>{% endif %}"""
+
 # 제외 폼 — 목록·상세 공용. 템플릿 변수: r(판정 행)
 EXCLUDE_FORM = """
     <form class="inline" method="post" action="{{ url_for('act_infer_exclude', sid=r.session_id) }}" style="flex-direction:column;align-items:flex-start;gap:4px">
@@ -1844,7 +1958,9 @@ INFERENCE = """
 <h1>현장 판정 <span class="muted small">{{ rows|length }}개 표시 — 모델 판정은 잠정값, 대표 이미지와 비교해 확정하면 재학습 GT 가 된다</span></h1>
 <p class="small muted">판정 이미지(6점 오버레이) | 판정 클래스의 <b>작업자 라벨 대표 이미지</b> | 2순위 후보 대표 이미지. 경주 박스 실시간 화면은
 <a href="http://100.70.228.127:5000" target="_blank">zedbox :5000</a>(tailscale). 상태: 판정 = 홀/CNN 확정 · 미등록 도어 = 홀은 보이나 CAD D 와 30mm+ 어긋남 ·
-미인식 = 홀 자체가 안 잡힘(기종 외 부품) · 보류 = 도어는 봤으나 게이트(정지·침입·기하) 실패.</p>
+미인식 = 홀 자체가 안 잡힘(기종 외 부품) · 보류 = 도어는 봤으나 게이트(정지·침입·기하) 실패.
+<b>조각 후보</b> = 세션이 끝날 때까지 조립 상태(홀 6점이 기하 조건 통과)에 이르지 못했고 홀 판정도 없는 미확정 세션 — 밑판만 올렸다 내린 경우.
+추론 PC 의 초 단위 기록으로 가리며(다음 근무일에 표시됨) 표시만 한다. 제외는 사진을 보고 직접 누른다.</p>
 <div class="cards">
   <div class="card"><div class="num">{{ c.total }}</div><div class="lbl">필터 결과</div></div>
   <div class="card"><div class="num">{{ c.judged }}</div><div class="lbl">판정</div></div>
@@ -1852,6 +1968,7 @@ INFERENCE = """
   <div class="card"><div class="num {{ 'flag' if c.todo }}">{{ c.todo }}</div><div class="lbl">확정 대기</div></div>
   <div class="card"><div class="num">{{ c.confirmed }}</div><div class="lbl">확정됨{% if c.agree is not none %} · 일치 {{ '%.1f%%' % c.agree }}{% endif %}</div></div>
   <div class="card"><div class="num {{ 'flag' if c.vlm_diff }}">{{ c.vlm_diff }}</div><div class="lbl">VLM 2차 의견 ≠ 판정 (감사 {{ c.vlm_n }})</div></div>
+  <a class="card" href="{{ url_for('inference', frag='cand') }}"><div class="num {{ 'flag' if c.frag }}">{{ c.frag }}</div><div class="lbl">조각 후보 (미확정 중 · 밑판만 올렸다 내림)</div></a>
   <a class="card" href="{{ url_for('inference', excl='only') }}"><div class="num">{{ c.excluded }}</div><div class="lbl">제외한 세션 (위 숫자에 안 들어감)</div></a>
 </div>
 <form class="filters" method="get">
@@ -1870,18 +1987,32 @@ INFERENCE = """
   <select name="excl" onchange="this.form.submit()">
     {% for v, lab in [('', '제외 세션 숨김'), ('all', '제외 세션 포함'), ('only', '제외 세션만')] %}
       <option value="{{ v }}" {{ 'selected' if v == cur.excl }}>{{ lab }}</option>{% endfor %}</select>
+  <select name="frag" onchange="this.form.submit()">
+    {% for v, lab in [('', '조각 후보 포함'), ('cand', '조각 후보만'), ('hide', '조각 후보 숨김')] %}
+      <option value="{{ v }}" {{ 'selected' if v == cur.frag }}>{{ lab }}</option>{% endfor %}</select>
   <button class="ghost">필터</button> <a class="small" href="{{ url_for('inference') }}">초기화</a>
   <span class="muted small" style="margin-left:auto">최근 {{ limit }}개까지 표시</span>
 </form>
+{% if not readonly and cur.frag == 'cand' and frag_sids %}
+<form method="post" action="{{ url_for('act_infer_exclude_pieces') }}" style="margin:0 0 12px"
+      onsubmit="return confirm('아래 조각 후보 {{ frag_sids|length }}개를 모두 제외합니다. 사진을 확인하셨습니까?')">
+  <input type="hidden" name="sids" value="{{ frag_sids|join(',') }}">
+  <button class="danger">아래 조각 후보 {{ frag_sids|length }}개 모두 제외</button>
+  <span class="muted small">사유는 행마다 적힌 대로 기록 · 제외한 뒤에도 [제외 취소]로 되돌릴 수 있음</span>
+</form>{% endif %}
 <div class="tbl tall wrap"><table>
 <tr><th>시각 · 세션</th><th>상태</th><th>판정</th><th>판정 이미지 | 라벨 대표 | 2순위</th><th>확정</th><th>VLM 2차 의견 <span class="muted small">(Claude, 판정 결과 모름)</span></th><th>{{ '' if readonly else '확정 버튼' }}</th></tr>
 {% for r in rows %}
-<tr data-sid="{{ r.session_id }}" {{ 'style=opacity:.6' if r.excluded }}>
+{% set is_piece = r.frag and r.frag.kind == 'piece' %}{% set iw, ih = (132, 83) if is_piece else (220, 138) %}
+<tr data-sid="{{ r.session_id }}" {{ 'style=opacity:.6' if r.excluded else ('style=background:var(--flag-soft)' if is_piece) }}>
   <td><b>{{ (r.started_at or '')[5:16] }}</b><br><a href="{{ url_for('inference_detail', sid=r.session_id) }}" class="small">{{ r.session_dir }}</a>
       {% if r.split_parent %}<br><span class="pill">복원</span> <span class="muted small">합쳐진 <a href="{{ url_for('inference_detail', sid=r.split_parent) }}">{{ (r.parent_dir or '').split('/')[-1] }}</a> 의 {{ r.split_part }}번째 도어</span>{% endif %}
       {% if r.n_children %}<br><span class="muted small">→ 복원 세션 {{ r.n_children }}개</span>{% endif %}
-      <br><span class="muted small">체류 {{ '%.0f' % ((r.dwell_s or 0) / 60) }}분 · {{ r.source or '—' }}{% if r.conflict %} · <span class="warn">CNN 불일치</span>{% endif %}</span></td>
+      <br><span class="muted small">체류 {{ '%.0f' % ((r.dwell_s or 0) / 60) }}분 · {{ r.source or '—' }}{% if r.conflict %} · <span class="warn">CNN 불일치</span>{% endif %}</span>
+      {% if r.frag_before %}<br><span class="small">↳ 앞 조각 {{ r.frag_before.n }}개({% for k in r.frag_before['items'] %}<a href="{{ url_for('inference_detail', sid=k.sid) }}">{{ k.hm }}</a>{{ ' · ' if not loop.last }}{% endfor %}) {{ r.frag_before.min }}분이 이어짐<br>합치면 체류 {{ r.frag_before.total }}분</span>{% endif %}</td>
   <td><span class="pill {{ 'test' if r.status != 'judged' }}">{{ labels[r.status] }}</span>
+      {% if r.frag and not r.excluded %}<br><span class="pill test">{{ '조각 후보' if is_piece else '확인 필요' }}</span>
+        <br><span class="small" style="display:inline-block;max-width:250px">{{ r.frag.text }}</span>{% endif %}
       {% if r.excluded %}<br><span class="pill none">제외</span><br><span class="small">{{ r.excluded_reason }}</span>
         <br><span class="muted small">{{ r.excluded_by }} {{ (r.excluded_at or '')[:16] }}</span>{% endif %}
       {% if r.gate_counts and r.status != 'judged' %}<br><span class="muted small">{{ r.gate_counts }}</span>{% endif %}</td>
@@ -1891,16 +2022,16 @@ INFERENCE = """
       · D {{ '%.0f' % r.d_mm if r.d_mm else '—' }} / 마진 {{ '%.0f' % r.margin_mm if r.margin_mm is not none else '—' }} · {{ r.n_judged or 0 }}/{{ r.n_window or 0 }}f</span>
       {% if r.second %}<br><span class="muted small">2순위 {{ r.second }}</span>{% endif %}</td>
   <td><div style="display:flex;gap:6px">
-      {% if r.thumb_path %}<a href="{{ url_for('inference_thumb', sid=r.session_id) }}" target="_blank"><img src="{{ url_for('inference_thumb', sid=r.session_id) }}" style="width:220px;height:138px;object-fit:cover;border-radius:4px;display:block" loading="lazy" alt="판정"></a>
-      {% else %}<div class="muted small" style="width:220px">썸네일 없음</div>{% endif %}
-      {% if r.ref %}<a href="{{ url_for('ref_image', name=r.ref) }}" target="_blank"><img src="{{ url_for('ref_image', name=r.ref) }}" style="width:220px;height:138px;object-fit:cover;border-radius:4px;display:block" loading="lazy" alt="라벨 대표"></a>
-      {% else %}<div class="muted small" style="width:220px">대표 없음</div>{% endif %}
-      {% if r.ref2 %}<a href="{{ url_for('ref_image', name=r.ref2) }}" target="_blank"><img src="{{ url_for('ref_image', name=r.ref2) }}" style="width:220px;height:138px;object-fit:cover;border-radius:4px;display:block;opacity:.75" loading="lazy" alt="2순위"></a>{% endif %}
+      {% if r.thumb_path %}<a href="{{ url_for('inference_thumb', sid=r.session_id) }}" target="_blank"><img src="{{ url_for('inference_thumb', sid=r.session_id) }}" style="width:{{ iw }}px;height:{{ ih }}px;object-fit:cover;border-radius:4px;display:block" loading="lazy" alt="판정"></a>
+      {% else %}<div class="muted small" style="width:{{ iw }}px">썸네일 없음</div>{% endif %}
+      {% if r.ref %}<a href="{{ url_for('ref_image', name=r.ref) }}" target="_blank"><img src="{{ url_for('ref_image', name=r.ref) }}" style="width:{{ iw }}px;height:{{ ih }}px;object-fit:cover;border-radius:4px;display:block" loading="lazy" alt="라벨 대표"></a>
+      {% else %}<div class="muted small" style="width:{{ iw }}px">대표 없음</div>{% endif %}
+      {% if r.ref2 %}<a href="{{ url_for('ref_image', name=r.ref2) }}" target="_blank"><img src="{{ url_for('ref_image', name=r.ref2) }}" style="width:{{ iw }}px;height:{{ ih }}px;object-fit:cover;border-radius:4px;display:block;opacity:.75" loading="lazy" alt="2순위"></a>{% endif %}
       </div></td>
   <td>{% if r.confirmed_class %}<b class="{{ 'ok' if r.confirmed_class == r.pred_class else 'warn' }}">{{ r.confirmed_class }}</b>
         {% if r.confirmed_radar is not none %}<span class="small">· 레이더 {{ 'O' if r.confirmed_radar else 'X' }}</span>{% endif %}
         <br><span class="muted small">{{ r.confirmed_by }} {{ (r.confirmed_at or '')[:16] }}</span>
-      {% else %}<span class="muted">미확정</span>{% endif %}
+      {% else %}<span class="muted" style="white-space:nowrap">미확정</span>{% endif %}
       {% if r.note %}<br><span class="muted small">{{ r.note }}</span>{% endif %}</td>
   <td style="max-width:300px">{% if r.vlm %}
       <b class="{{ 'ok' if r.vlm.agree else ('warn' if r.vlm.agree is false else '') }}">{{ r.vlm.group }} / {{ r.vlm.cls }}</b>
@@ -1909,7 +2040,7 @@ INFERENCE = """
       <br><span class="muted small" title="{{ r.vlm.desc }}">{{ r.vlm.desc[:140] }}{{ '…' if r.vlm.desc|length > 140 }}</span>
       <br><span class="muted small">{{ r.vlm.n }}{{ '장(타임랩스 사진)' if r.vlm.tl else '프레임' }} · {{ (r.vlm.at or '')[5:16] }}</span>
     {% else %}<span class="muted">—</span>{% endif %}</td>
-  <td>{% if not readonly %}{% if not r.excluded %}""" + CONFIRM_FORM + """{% endif %}""" + EXCLUDE_FORM + """{% endif %}</td>
+  <td>{% if not readonly %}""" + FRAG_FORM + """{% if not r.excluded %}""" + CONFIRM_FORM + """{% endif %}""" + EXCLUDE_FORM + """{% endif %}</td>
 </tr>
 {% endfor %}
 </table></div>
@@ -1926,6 +2057,11 @@ INFER_DETAIL = """
 </div>
 {% if r.excluded %}<div class="flash err">제외한 세션입니다 — {{ r.excluded_reason }} <span class="muted small">({{ r.excluded_by }} {{ (r.excluded_at or '')[:16] }})</span>.
   목록·집계에 들어가지 않고 이미지는 학습에서 빠집니다.</div>{% endif %}
+{% if r.frag and not r.excluded %}<div class="box" style="margin:8px 0"><span class="pill test">{{ '조각 후보' if r.frag.kind == 'piece' else '확인 필요' }}</span> {{ r.frag.text }}
+  <br><span class="muted small">추론 PC 의 초 단위 기록 {{ r.frag.n }}초 가운데 조립 상태(홀 6점이 기하 조건 통과)로 보인 것은 {{ r.frag.ok_s }}초.
+  표시만 하는 것이며 제외는 아래 버튼으로 직접 한다{% if r.frag.kind == 'piece' %} — [조각으로 제외] 는 사유를 "{{ r.frag.reason }} — {{ r.frag.detail }}" 로 기록{% endif %}.</span></div>{% endif %}
+{% if r.frag_before %}<div class="box" style="margin:8px 0"><b>앞 조각 {{ r.frag_before.n }}개가 이어진 세션</b>
+  <span class="small">— 같은 형상군 밑판을 올렸다 내린 세션({% for k in r.frag_before['items'] %}<a href="{{ url_for('inference_detail', sid=k.sid) }}">{{ k.hm }}</a>{{ ' · ' if not loop.last }}{% endfor %}) {{ r.frag_before.min }}분이 2분 안에 이 세션으로 이어졌다. 합치면 체류 {{ r.frag_before.total }}분.</span></div>{% endif %}
 {% if children %}<div class="box" style="margin:8px 0"><b>도어 {{ children|length }}대로 분할된 세션</b> <span class="muted small">— 빈 지그를 못 알아봐 합쳐졌던 것을 초 단위 기록으로 나눔. 판정·확정은 아래 복원 세션에서 한다.</span>
   <div class="small" style="margin-top:4px">{% for k in children %}<a href="{{ url_for('inference_detail', sid=k.session_id) }}">{{ k.split_part }}. {{ (k.started_at or '')[11:16] }}~{{ (k.ended_at or '')[11:16] }} {{ (k.pred_class or '—').replace('_door', '') }}</a>{{ ' · ' if not loop.last }}{% endfor %}</div></div>{% endif %}
 {% if r.split_parent %}<div class="box" style="margin:8px 0"><b>복원 세션</b> — 합쳐져 있던 <a href="{{ url_for('inference_detail', sid=r.split_parent) }}">{{ parent_dir }}</a> 의 {{ r.split_part }}번째 도어{% if split.parts %} ({{ split.parts }}대 중){% endif %}.
@@ -1962,7 +2098,7 @@ INFER_DETAIL = """
   <div class="small"><b>{{ {'before':'시작 전', 'after':'종료 후', 'first':'첫 장', 'last':'마지막 장'}.get(f.ctx or f.pos, '') }}</b> {{ f.ts[11:16] }} <span class="{{ 'ok' if f.vacant else 'muted' }}">{{ f.cap }}</span></div></a>{% endif %}{% endfor %}
 </div>
 {% endif %}
-{% if not readonly %}<div class="box" style="margin-top:8px;display:inline-flex;gap:24px;align-items:flex-start">{% if not r.excluded %}<div>""" + CONFIRM_FORM + """</div>{% endif %}<div>""" + EXCLUDE_FORM + """</div></div>{% endif %}
+{% if not readonly %}<div class="box" style="margin-top:8px;display:inline-flex;gap:24px;align-items:flex-start">{% if not r.excluded %}<div>""" + CONFIRM_FORM + """</div>{% endif %}<div>""" + FRAG_FORM + EXCLUDE_FORM + """</div></div>{% endif %}
 <h2>세션 구간 타임랩스 <span class="muted small">1분 1장 · {{ tl|length }}장 ({{ tlb.t0[:5] }}~{{ tlb.t1[:5] }}) — 육안 판정 근거. 테두리: 회색 빈 지그 · 주황 판정 중 · 초록 판정 완료</span></h2>
 {% if tl %}<div style="display:flex;gap:6px;overflow-x:auto;padding:4px 0">
 {% for f in tl %}<a href="{{ url_for('inference_tl', day=f.day, name=f.file) }}" target="_blank" style="flex:0 0 auto;text-align:center" title="{{ f.ts }} {{ f.state }} {{ f.pred_class or '' }} z_occ {{ f.z_occ }} diff {{ f.diff }} pts {{ f.pts }}">
@@ -1978,6 +2114,26 @@ def _infer_rows(con):
     return con.execute(
         """SELECT r.*, s.session_dir, s.notes FROM inference_results r JOIN capture_sessions s ON s.id = r.session_id
            ORDER BY r.started_at DESC""").fetchall()
+
+
+def _infer_view_rows(raw, vm):
+    """현장 판정 행 → 화면용 dict 목록(시작 시각 내림차순): 2순위·대표 이미지·VLM 의견·분할 관계·조각 표시."""
+    rows = []
+    for r in raw:
+        m = dict(r)
+        m["second"] = _second_class(m)
+        m["ref"] = ref_image_name(m["pred_class"], m["radar"])
+        m["ref2"] = ref_image_name(m["second"], m["radar"])
+        m["vlm"] = vm.get(m["session_dir"])
+        rows.append(m)
+    by_id = {m["session_id"]: m for m in rows}
+    for m in rows:                                      # 분할(split_infer_sessions.py): 복원 세션 ↔ 합쳐져 있던 원 세션
+        par = by_id.get(m.get("split_parent"))
+        m["parent_dir"] = par["session_dir"] if par else None
+        m.setdefault("n_children", 0)
+        if par:
+            par["n_children"] = par.get("n_children", 0) + 1
+    return infer_frag_view(rows)                        # 조각 후보(infer_fragments.py)
 
 
 def _second_class(m):
@@ -2004,25 +2160,10 @@ def inference():
         raw = []
     cur = dict(date=request.args.get("date", "").strip(), status=request.args.get("status", ""),
                confirm=request.args.get("confirm", ""), cls=request.args.get("cls", ""), vlm=request.args.get("vlm", ""),
-               excl=request.args.get("excl", ""))
+               excl=request.args.get("excl", ""), frag=request.args.get("frag", ""))
     limit = int(request.args.get("limit", 300))
-    vm = vlm_map(con)
-    rows = []
-    for r in raw:
-        m = dict(r)
-        m["second"] = _second_class(m)
-        m["ref"] = ref_image_name(m["pred_class"], m["radar"])
-        m["ref2"] = ref_image_name(m["second"], m["radar"])
-        m["vlm"] = vm.get(m["session_dir"])
-        rows.append(m)
+    rows = _infer_view_rows(raw, vlm_map(con))
     clss = sorted({m["pred_class"] for m in rows if m["pred_class"]})
-    by_id = {m["session_id"]: m for m in rows}
-    for m in rows:                                      # 분할(split_infer_sessions.py): 복원 세션 ↔ 합쳐져 있던 원 세션
-        par = by_id.get(m.get("split_parent"))
-        m["parent_dir"] = par["session_dir"] if par else None
-        m.setdefault("n_children", 0)
-        if par:
-            par["n_children"] = par.get("n_children", 0) + 1
     every, rows = rows, [m for m in rows if not m.get("excluded")]      # 집계는 제외하지 않은 세션만
     n_excluded = len(every) - len(rows)
     c = dict(total=len(rows), judged=sum(m["status"] == "judged" for m in rows),
@@ -2034,6 +2175,8 @@ def inference():
     if conf:
         c["agree"] = 100.0 * sum(m["confirmed_class"] == m["pred_class"] for m in conf) / len(conf)
     c["excluded"] = n_excluded
+    is_piece = lambda m: bool(m["frag"]) and m["frag"]["kind"] == "piece"
+    c["frag"] = sum(1 for m in rows if is_piece(m))
     if cur["excl"] == "all":
         rows = every
     elif cur["excl"] == "only":
@@ -2058,9 +2201,14 @@ def inference():
         rows = [m for m in rows if m["vlm"] and m["vlm"]["anom"]]
     elif cur["vlm"] == "none":
         rows = [m for m in rows if not m["vlm"]]
+    if cur["frag"] == "cand":
+        rows = [m for m in rows if is_piece(m) and not m.get("excluded")]
+    elif cur["frag"] == "hide":
+        rows = [m for m in rows if not is_piece(m)]
     rows = rows[:limit]
+    frag_sids = [m["session_id"] for m in rows if is_piece(m) and not m.get("excluded")]
     return page("현장 판정", "inference", INFERENCE, rows=rows, cur=cur, c=c, clss=clss, labels=INFER_STATUS_LABEL,
-                classes=list(INFER_CLASSES), limit=limit, readonly=is_readonly())
+                classes=list(INFER_CLASSES), limit=limit, frag_sids=frag_sids, readonly=is_readonly())
 
 
 @app.route("/inference/<int:sid>")
@@ -2092,9 +2240,12 @@ def inference_detail(sid):
         pass
     m.update(split=split, split_parent_dir=parent_dir, n_children=len(children))
     tl, tlb = timelapse_frames(m)
+    vm = vlm_map(con)
+    seen = next((x for x in _infer_view_rows(_infer_rows(con), vm) if x["session_id"] == sid), {})     # 조각 표시는 앞뒤 세션을 봐야 한다
+    m.update(frag=seen.get("frag"), frag_before=seen.get("frag_before"))
     return page(f"판정 {m['session_dir']}", "inference", INFER_DETAIL, r=m, sid=sid, labels=INFER_STATUS_LABEL,
                 ref=ref_image_name(m["pred_class"], m["radar"]), ref2=ref_image_name(second, m["radar"]), second=second,
-                cands=cands, raw=raw, vlm=vlm_map(con).get(m["session_dir"]), tl=tl, tlb=tlb,
+                cands=cands, raw=raw, vlm=vm.get(m["session_dir"]), tl=tl, tlb=tlb,
                 split=split, parent_dir=parent_dir, children=children,
                 classes=list(INFER_CLASSES), readonly=is_readonly())
 
@@ -2329,17 +2480,47 @@ def act_infer_exclude(sid):
         if reason not in INFER_EXCLUDE_REASONS or (reason == "기타" and not detail):
             flash("제외 사유를 고르세요 (기타는 설명 필수).", "error")
             return back
-        reason = f"{reason} — {detail}" if detail else reason
-        con.execute("UPDATE inference_results SET excluded=1, excluded_reason=?, excluded_by=?, excluded_at=datetime('now','localtime'), "
-                    "updated_at=datetime('now','localtime') WHERE session_id=?", (reason, actor(), sid))
-        n = con.execute("UPDATE images SET is_valid=0 WHERE session_id=?", (sid,)).rowcount     # 학습·평가 뷰에서 제외
-        note = f"[{now}] 현장 판정 제외: {reason} ({n}장 무효, {actor()})"
+        note = _infer_exclude(con, sid, f"{reason} — {detail}" if detail else reason)
+        con.commit()
+        flash(f"{r['session_dir']}: {note}")
+        return back
     else:
         abort(400)
     con.execute("UPDATE capture_sessions SET notes = COALESCE(notes || '\n', '') || ? WHERE id = ?", (note, sid))
     con.commit()
     flash(f"{r['session_dir']}: {note}")
     return back
+
+
+def _infer_exclude(con, sid, reason):
+    """세션 하나를 제외 표시한다(commit 은 부르는 쪽). 반환: notes 에 남긴 이력 한 줄."""
+    con.execute("UPDATE inference_results SET excluded=1, excluded_reason=?, excluded_by=?, excluded_at=datetime('now','localtime'), "
+                "updated_at=datetime('now','localtime') WHERE session_id=?", (reason, actor(), sid))
+    n = con.execute("UPDATE images SET is_valid=0 WHERE session_id=?", (sid,)).rowcount         # 학습·평가 뷰에서 제외
+    note = f"[{time.strftime('%Y-%m-%d %H:%M')}] 현장 판정 제외: {reason} ({n}장 무효, {actor()})"
+    con.execute("UPDATE capture_sessions SET notes = COALESCE(notes || '\n', '') || ? WHERE id = ?", (note, sid))
+    return note
+
+
+@app.post("/inference/exclude_pieces")
+def act_infer_exclude_pieces():
+    """화면에 보이던 조각 후보를 한 번에 제외한다. 보낸 세션 번호 가운데 지금도 조각 후보(미확정·piece)인 것만 처리하고,
+    사유는 보낸 값을 믿지 않고 여기서 다시 계산한 것(행에 적혀 있던 것과 같다)을 기록한다."""
+    guard_write()
+    con = db()
+    want = {int(x) for x in request.form.get("sids", "").split(",") if x.strip().isdigit()}
+    done = []
+    for m in _infer_view_rows(_infer_rows(con), vlm_map(con)):
+        f = m["frag"]
+        if m["session_id"] in want and f and f["kind"] == "piece" and not m.get("excluded"):
+            _infer_exclude(con, m["session_id"], f"{f['reason']} — {f['detail']}")
+            done.append(m["session_dir"].split("/")[-1])
+    con.commit()
+    if done:
+        flash(f"조각 후보 {len(done)}개 제외: {', '.join(sorted(done))} — 되돌리려면 '제외 세션만' 필터에서 [제외 취소]")
+    else:
+        flash("제외할 조각 후보가 없습니다 (이미 확정·제외됐거나 조각 후보가 아님).", "error")
+    return redirect(request.referrer or url_for("inference"))
 
 
 # ── 이미지 서빙 ──────────────────────────────────────────

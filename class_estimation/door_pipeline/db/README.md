@@ -19,6 +19,7 @@
 | `migrate_options.py` | 세션 옵션(RADAR) 컬럼 `capture_sessions.option_radar/option_source/option_note/option_at` + `session_radar_check` 표 + `session_hole_metrics.pred_major` (멱등, 2026-09-23). 품번 = 클래스 × option_radar (`../partno/part_numbers.json`), webapp `/options` 에서 확정 |
 | `migrate_inference.py` | **현장 판정 결과 표** `inference_results` 생성(멱등, user_version=3, 2026-11-02). 세션은 capture_sessions(dataset `door_factory_infer`)에 두고 판정값·사용자 확정값은 이 표에 |
 | `ingest_infer.py` | NAS `nas:Guest/weld_infer`(07_factory_infer.py 업로드) 스캔 → capture_sessions/images/inference_results 등록 + `result.json`·`thumb.jpg`·`heartbeat.json` 로컬 미러(`datasets_factory_infer/`). 사용자 확정(confirmed_*, option_source='user')은 덮어쓰지 않음 |
+| `infer_fragments.py` | **조각 후보 표시**(2026-12-07): 추론 PC 의 초 단위 기록으로 세션이 조립 상태에 이르렀는지 보고 `inference_results.frag_kind/frag_info` 를 채운다(user_version 6). `ingest_infer.py` 가 자동 호출. `--report` = 사람이 정한 결과와 대조, `--all` = 다시 계산 |
 | `split_infer_sessions.py` | **합쳐진 추론 세션 분할 복원**(2026-11-19) — 빈 지그를 못 알아봐 도어 여러 대가 한 세션이 된 것을 추론 PC 의 초 단위 지표 로그(`datasets_factory_infer/metrics/`, NAS `weld_infer/metrics/`)로 도어별 세션 `<원 세션>_pN` 으로 다시 나눈다. `pull`(NAS→로컬) · `scan`(계획 `infer_splits.json`) · `apply`(DB 반영, 멱등) · `undo` |
 | `backup_db.py` | **야간 백업**(2026-10-30) — 온라인 백업 → quick_check → gzip → `db/backups/`(최근 14개) + NAS `nas:Guest/weld_db_backup`(30일, 매월 1일분 계속 보관), `decisions.csv` 내보내기, 결과 `db/backups/last_backup.json`(대시보드 표시). `--restore-test` 로 최근 백업 복원 시험 |
 | `decisions.csv` | 세션별 **사람 판단**(현장 입력·DB 클래스·split·유효·레이더 옵션·출처·품번·notes) — git 추적. DB 유실 시 복원 근거, diff 로 판단 변경 확인 |
@@ -88,6 +89,22 @@ POST 는 같은 출처에서 온 것만 받고(Origin/Referer 검사), 로그인
   판정 프레임이 없는 구간(홀 가공 전 등)은 세션으로 만들지 않는다. 2026-11-19 첫 적용: 11/5~11/19 로그로 10세션 → 38대, 원본 프레임 49장 이동.
 - webapp: 복원 세션은 목록에 [복원] 표시, 상세에 근거(통과 프레임·득표·D·앞뒤 빈 지그 초)와 원 세션 링크. 확정·제외는 다른 세션과 같다.
 
+**조각 후보(2026-12-07)**: 작업자가 밑판을 올렸다 내리면 지그가 실제로 5~40초 비어 서비스가 세션을 닫는다. 그래서 도어 1대의 작업이
+"보류 3분 · 보류 6분 · 판정 16분" 처럼 여러 세션으로 나뉜다(12/3 16:49~17:22). 정상 도어 교체도 17~40초라 간격으로는 같은 도어인지 알 수 없어
+**서비스는 그대로 두고** 학습 PC 에서 표시만 한다 — `infer_fragments.py`(`ingest_infer.py` 가 30분마다 호출).
+- 근거: 초 단위 기록 `metrics_YYYYMMDD.jsonl` 에서 세션 구간의 **조립 상태**(홀 6점이 기하 게이트 통과) 비율.
+  시작 120초에 홀 6점 ≥ 50% 또는 통과 ≥ 30%, 또는 마지막 120초 통과 ≥ 20% 또는 전체 통과 ≥ 10% 이면 `door`.
+  아니면 조립 상태에 못 이른 세션 — 홀 판정이 없으면(보류·CNN) `piece`(조각 후보), 홀 판정이 났으면 `check`(확인 필요). 기록 20초 미만·기록 없음은 NULL.
+- 그날 기록은 다음 근무일에 NAS 로 올라온다(`nas_sync_infer.sh` 가 3시간 동안 안 바뀐 파일만 올림) → **표시는 하루 늦다**. `ingest_infer.py` 가 `datasets_factory_infer/metrics/` 로 미러한다.
+- 검증(11/5~12/4 기록이 있는 292세션, 사람이 정한 결과와 대조): `piece` 34개 중 결정된 30개 → 28개 제외·2개 유지, `check` 23개 중 결정된 22개 → 16개 제외·6개 유지.
+  사람이 조각으로 뺀 49개 가운데 21개는 조립 상태에 이른 세션이라 이 방법으로는 못 찾는다. 기준값을 같은 자료로 정했으므로 `python db/infer_fragments.py --report` 로 가끔 다시 본다.
+- webapp `/inference`(**미확정 세션에만** 표시): 조각 후보는 행 배경색 + [조각 후보] + 다음 세션과의 관계(2분 안에 같은 형상군 세션으로 이어짐 = 그 도어의 앞 조각 /
+  다른 형상군이 시작됨 = 올렸다 내린 밑판 / 그날 마지막 세션), 이어진 도어 행에는 "앞 조각 N개 · 합치면 체류 M분". 형상군은 확정값 → 홀 판정 → VLM 의견만 쓴다
+  (조립 전 밑판은 CNN 판정이 틀린다). 그날 마지막 세션은 종료 사유로 가른다 — `leave` = 지그를 비움, `service_stop(orphan)` = 밑판을 둔 채 추론 PC 를 끔(다음 근무일 첫 세션으로 이어짐).
+  관계는 VLM 의견이 뒤늦게 들어오고 확정·제외에 따라 바뀌므로 DB 에 넣지 않고 그릴 때 계산한다(`infer_frag_view`).
+- 제외는 사람이 누른다(관리자): 행의 **[조각으로 제외]** = 사유를 채워 기존 제외 동작을 호출(도어로 이어진 조각은 "같은 도어가 여러 세션으로 갈린 조각", 그 밖은 "기타 — 밑판만 올렸다 내림"),
+  필터 "조각 후보만"에서 **[아래 조각 후보 N개 모두 제외]**(`/inference/exclude_pieces`, 사유는 서버가 다시 계산). 되돌리기는 [제외 취소]. `check` 는 버튼 없이 표시만 한다.
+
 ```bash
 python db/migrate_inference.py             # 최초 1회 (ingest_infer 가 자동으로도 호출)
 python db/ingest_infer.py                  # NAS → DB (+ 썸네일 미러). --refresh 로 판정값 재읽기, --local-dir 로 로컬 테스트
@@ -150,7 +167,7 @@ python db/ingest_infer.py                  # NAS → DB (+ 썸네일 미러). --
 |---|---|---|
 | 1 | `migrate_kst.py` (2026-08-28) | UTC→KST 시각 보정 |
 | 2 | `migrate_eval_types.py` (2026-08-31) | `eval_type`에 `pose_pipeline` 추가 — pos_pipeline/03의 자세 평가 기록이 CHECK 위반으로 조용히 유실되던 문제 수정. 기존 현장 평가 1건은 JSON에서 소급 기록 |
-| 3~5 | `migrate_inference.py` | 3(2026-11-02) 현장 판정 결과 표 `inference_results` · 4(2026-11-16) 제외 표시 열 `excluded*` · 5(2026-11-19) 분할 열 `split_parent/split_part/split_info` (합쳐진 세션 → 도어별 복원 세션, `split_infer_sessions.py`) |
+| 3~6 | `migrate_inference.py` | 3(2026-11-02) 현장 판정 결과 표 `inference_results` · 4(2026-11-16) 제외 표시 열 `excluded*` · 5(2026-11-19) 분할 열 `split_parent/split_part/split_info` (합쳐진 세션 → 도어별 복원 세션, `split_infer_sessions.py`) · 6(2026-12-07) 조각 후보 열 `frag_kind/frag_info` (`infer_fragments.py`) |
 
 ## 현장 데이터 활용 흐름 (2026-08-28)
 

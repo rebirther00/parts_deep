@@ -1,6 +1,7 @@
 """추론 서비스(07_factory_infer.py) 결과 테이블 inference_results 생성 — 멱등 (2026-11-02, user_version=3).
 2026-11-16 (user_version=4): 제외 표시 열 excluded/excluded_reason/excluded_by/excluded_at 추가 — 기존 DB 에는 ALTER TABLE 로 붙인다.
 2026-11-19 (user_version=5): 합쳐진 세션 분할 열 split_parent/split_part/split_info 추가 (db/split_infer_sessions.py).
+2026-12-07 (user_version=6): 조각 후보 열 frag_kind/frag_info 추가 (db/infer_fragments.py).
 
     python db/migrate_inference.py [--db db/door_pipeline.db]
 
@@ -59,6 +60,8 @@ CREATE TABLE IF NOT EXISTS inference_results (
     split_parent    INTEGER,                      -- 복원 세션: 합쳐져 있던 원 세션의 session_id (split_infer_sessions.py, 2026-11-19). NAS 에는 없는 DB 전용 레코드
     split_part      INTEGER,                      -- 복원 세션: 원 세션 안에서 몇 번째 도어인가 (1부터)
     split_info      TEXT,                         -- json. 복원 세션 = 구간 판정 근거(통과 프레임·득표·D·앞뒤 빈 지그 초), 원 세션 = 복원 세션 목록
+    frag_kind       VARCHAR(8),                   -- 초 단위 기록으로 본 세션 종류 (infer_fragments.py, 2026-12-07): piece = 조각 후보 · check = 확인 필요 · door = 조립 상태에 이름 · NULL = 기록 없음
+    frag_info       TEXT,                         -- json. 그 근거(조립 상태로 보인 초·비율, 규칙 버전)
     created_at      TIMESTAMP NOT NULL DEFAULT (datetime('now','localtime')),
     updated_at      TIMESTAMP NOT NULL DEFAULT (datetime('now','localtime'))
 );
@@ -74,13 +77,16 @@ EXCLUDE_COLS = [("excluded", "INTEGER NOT NULL DEFAULT 0"), ("excluded_reason", 
 # 분할 (2026-11-19): 빈 지그를 못 알아봐 도어 여러 대가 합쳐진 세션을 초 단위 지표 로그로 도어별 세션으로 복원한다.
 # 원 세션은 excluded=1·excluded_by='split' 로 남기고, 복원 세션은 split_parent 로 원 세션을 가리킨다.
 SPLIT_COLS = [("split_parent", "INTEGER"), ("split_part", "INTEGER"), ("split_info", "TEXT")]
-VERSION = 5
+# 조각 후보 (2026-12-07): 밑판만 올렸다 내려 조립 상태에 이르지 못한 세션을 초 단위 기록으로 가려 표시만 한다(infer_fragments.py).
+# 제외 여부는 사람이 정한다 — 이 열은 계산값이라 다시 계산해 덮어써도 된다.
+FRAG_COLS = [("frag_kind", "VARCHAR(8)"), ("frag_info", "TEXT")]
+VERSION = 6
 
 
 def migrate(con):
     con.executescript(DDL)
     have = {r[1] for r in con.execute("PRAGMA table_info(inference_results)")}
-    for name, typ in EXCLUDE_COLS + SPLIT_COLS:
+    for name, typ in EXCLUDE_COLS + SPLIT_COLS + FRAG_COLS:
         if name not in have:
             con.execute(f"ALTER TABLE inference_results ADD COLUMN {name} {typ}")
     v = con.execute("PRAGMA user_version").fetchone()[0]

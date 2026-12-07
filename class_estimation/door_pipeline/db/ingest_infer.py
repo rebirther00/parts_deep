@@ -6,6 +6,7 @@
   - inference_results (판정값 전체; 사용자 확정 confirmed_* 는 건드리지 않음)
 에 등록하고, result.json·thumb.jpg 만 로컬 미러 datasets_factory_infer/<day>/<sess>/ 로 받아 webapp 이 보여 준다.
 heartbeat.json 도 미러해 대시보드가 서비스 생존을 표시한다.
+초 단위 기록(metrics/metrics_YYYYMMDD.jsonl)도 미러해 조각 후보(밑판만 올렸다 내린 세션)를 표시한다 — infer_fragments.py (2026-12-07).
 
 사용 (학습 PC, cron 30분 권장 — ingest_nas 와 같은 줄에):
   python db/ingest_infer.py                                  # rclone 리모트 (기본 nas:Guest/weld_infer)
@@ -23,6 +24,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "db"))
 from migrate_inference import migrate                      # noqa: E402
+import infer_fragments                                     # noqa: E402
 
 DATASET_NAME = "door_factory_infer"
 MIRROR = BASE_DIR / "datasets_factory_infer"
@@ -241,6 +243,25 @@ def main():
                     break
         if n_tl:
             print(f"타임랩스 미러 {n_tl}개 파일 (최근 {args.timelapse_days}일)")
+    # 초 단위 기록 미러 + 조각 후보 표시 (infer_fragments.py). 그날 기록은 다음 근무일에 NAS 로 올라온다. 실패해도 등록은 그대로 둔다
+    if not args.no_mirror:
+        try:
+            mdir = mirror / "metrics"
+            if args.local_dir:
+                for rel in files:
+                    if rel.startswith("metrics/metrics_") and rel.endswith(".jsonl"):
+                        src, dst = Path(args.local_dir) / rel, mirror / rel
+                        if not dst.exists() or dst.stat().st_size != src.stat().st_size:
+                            copy(rel, dst)
+            else:
+                mdir.mkdir(parents=True, exist_ok=True)
+                subprocess.run([RCLONE, "copy", f"{args.remote}/metrics", str(mdir), "--include", "metrics_*.jsonl"],
+                               capture_output=True, text=True, check=False)
+            done = infer_fragments.update(con, mdir)
+            if done:
+                print(f"조각 판별 {sum(done.values())}세션 {dict(done)}")
+        except Exception as e:                      # noqa: BLE001
+            print(f"  경고: 조각 판별 실패 — {e}")
     total = cur.execute("SELECT COUNT(*) FROM inference_results").fetchone()[0]
     by = dict(cur.execute("SELECT status, COUNT(*) FROM inference_results GROUP BY status").fetchall())
     print(f"등록·갱신 {n_new}개 / 기존 {n_skip}개 / 진행 중 {n_open}개 — inference_results {total}행 {by}")
