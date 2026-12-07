@@ -1,0 +1,155 @@
+{
+ "_meta": {
+  "made_at": "2026-12-07 09:04:02",
+  "camera_state_since": "2026-09-22 08:10",
+  "note": "VLM 감사 전용. 카메라가 움직이면 다시 만든다(vlm/make_vlm_reference.py)."
+ },
+ "E23_door_LH_FRT.jpg": {
+  "class": "E23_door_LH_FRT",
+  "radar": null,
+  "session_dir": "20261105/s_072610",
+  "file": "rgb_0000.png",
+  "D_mm": 457.4,
+  "started_at": "2026-11-05 07:26:10",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E25_door_LH_FRT.jpg": {
+  "class": "E25_door_LH_FRT",
+  "radar": null,
+  "session_dir": "20261120/s_144134",
+  "file": "rgb_0000.png",
+  "D_mm": 724.4,
+  "started_at": "2026-11-20 14:41:34",
+  "picked_by": "manual",
+  "prior_anomalies": [
+   "worker_or_hand",
+   "poor_lighting"
+  ]
+ },
+ "E30_door_LH_FRT.jpg": {
+  "class": "E30_door_LH_FRT",
+  "radar": null,
+  "session_dir": "20261203/s_123837",
+  "file": "rgb_0005.png",
+  "D_mm": 767.4,
+  "started_at": "2026-12-03 12:38:37",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E38_door_LH_FRT.jpg": {
+  "class": "E38_door_LH_FRT",
+  "radar": null,
+  "session_dir": "20261203/s_094453",
+  "file": "rgb_0000.png",
+  "D_mm": 811.8,
+  "started_at": "2026-12-03 09:44:53",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E25_door_LH_RR__radar0.jpg": {
+  "class": "E25_door_LH_RR",
+  "radar": 0,
+  "session_dir": "20261201/s_144321",
+  "file": "rgb_0000.png",
+  "D_mm": 1039.8,
+  "started_at": "2026-12-01 14:43:21",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E25_door_LH_RR__radar1.jpg": {
+  "class": "E25_door_LH_RR",
+  "radar": 1,
+  "session_dir": "20261120/s_095936",
+  "file": "rgb_0005.png",
+  "D_mm": 1039.1,
+  "started_at": "2026-11-20 09:59:36",
+  "picked_by": "manual",
+  "prior_anomalies": []
+ },
+ "E30_door_LH_RR__radar0.jpg": {
+  "class": "E30_door_LH_RR",
+  "radar": 0,
+  "session_dir": "20261124/s_070317",
+  "file": "rgb_0005.png",
+  "D_mm": 1157.9,
+  "started_at": "2026-11-24 07:03:17",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E30_door_LH_RR__radar1.jpg": {
+  "class": "E30_door_LH_RR",
+  "radar": 1,
+  "session_dir": "20261202/s_082431",
+  "file": "rgb_0000.png",
+  "D_mm": 1161.9,
+  "started_at": "2026-12-02 08:24:31",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E38_door_LH_RR__radar0.jpg": {
+  "class": "E38_door_LH_RR",
+  "radar": 0,
+  "session_dir": "20261202/s_120949",
+  "file": "rgb_0000.png",
+  "D_mm": 1354.8,
+  "started_at": "2026-12-02 12:09:49",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E38_door_LH_RR__radar1.jpg": {
+  "class": "E38_door_LH_RR",
+  "radar": 1,
+  "session_dir": "20261127/s_132810",
+  "file": "rgb_0005.png",
+  "D_mm": 1358.9,
+  "started_at": "2026-11-27 13:28:10",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E25_door_RH__radar0.jpg": {
+  "class": "E25_door_RH",
+  "radar": 0,
+  "session_dir": "20261201/s_075652",
+  "file": "rgb_0005.png",
+  "D_mm": 886.9,
+  "started_at": "2026-12-01 07:56:52",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E25_door_RH__radar1.jpg": {
+  "class": "E25_door_RH",
+  "radar": 1,
+  "session_dir": "20261112/s_073406",
+  "file": "rgb_0005.png",
+  "D_mm": 887.0,
+  "started_at": "2026-11-12 07:34:06",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E30_E38_door_RH__radar0.jpg": {
+  "class": "E30_E38_door_RH",
+  "radar": 0,
+  "session_dir": "20261203/s_072851",
+  "file": "rgb_0005.png",
+  "D_mm": 1089.5,
+  "started_at": "2026-12-03 07:28:51",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "E30_E38_door_RH__radar1.jpg": {
+  "class": "E30_E38_door_RH",
+  "radar": 1,
+  "session_dir": "20261202/s_072855",
+  "file": "rgb_0000.png",
+  "D_mm": 1087.0,
+  "started_at": "2026-12-02 07:28:55",
+  "picked_by": "auto",
+  "prior_anomalies": []
+ },
+ "empty_jig_rgb.jpg": {
+  "class": "EMPTY",
+  "file": "datasets_factory_infer/timelapse/20261203/100914.jpg",
+  "ts": null
+ }
+}

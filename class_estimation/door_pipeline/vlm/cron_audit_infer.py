@@ -26,7 +26,7 @@ import audit_sessions as A
 
 UNTIL = os.environ.get('VLM_AUDIT_UNTIL', '2026-11-17')          # 이 날짜부터 중지(KST). 크레딧 만료일
 CAP_USD = float(os.environ.get('VLM_AUDIT_CAP_USD', '100'))       # 누적 지출 상한 (사용자 조정 11/3: 180→100)
-OTHER_SPEND = 6.0                                                  # DB 에 없는 지출: 인스트럭션 배치 $5.86 + 파일럿 $0.11 (11/3)
+OTHER_SPEND = 9.0                                                  # DB 에 없는 지출: 인스트럭션 배치 $5.86 + 파일럿 $0.11 (11/3) + 참조 사진 실험 $2.99 (12/7, exp_ref_design.py)
 FRAMES, WORKERS = 2, 2
 TL_FRAMES = 3                                                      # 복원 세션: 타임랩스 사진 수(다수결이 갈리지 않게 홀수)
 LOCK = os.path.join(C.ART, '.cron_audit.lock')

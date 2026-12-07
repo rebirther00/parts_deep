@@ -14,7 +14,11 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOOR = os.path.dirname(HERE)                                   # door_pipeline/
-REF_DIR = os.path.join(DOOR, 'reference_images')
+# 참조 사진: VLM 전용 세트(vlm/reference_images/, make_vlm_reference.py — 지금 카메라 상태에서 찍은 사진)가 있으면 그것을 쓴다.
+# 공용 reference_images/ 는 9/22 카메라 재조정 전 사진이라 재조정 뒤 FRT 이웃 폭을 한 단계 좁게 판정했다(2026-12-07 전환).
+REF_DIR = os.path.join(HERE, 'reference_images')
+if not os.path.isdir(REF_DIR):
+    REF_DIR = os.path.join(DOOR, 'reference_images')
 ART = os.path.join(HERE, 'artifacts')
 KEY_FILES = [os.path.expanduser('~/.config/anthropic/api_key'),            # dx300_rl 과 같은 관례(정본)
              os.path.expanduser('~/.config/parts_deep/anthropic_api_key')]

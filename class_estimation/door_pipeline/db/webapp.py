@@ -1730,7 +1730,10 @@ def vlm_map(con):
     for r in rows:
         by.setdefault(r["session_dir"], []).append(dict(r))
     out = {}
-    for sd, rs in by.items():
+    for sd, allrs in by.items():
+        # 다시 감사한 세션은 마지막 감사(run_id)만 쓴다 — 이전 감사와 섞어 다수결하지 않는다
+        # (2026-12-07: VLM 참조 사진을 카메라 재조정 뒤 것으로 바꾸고 FRT 세션을 다시 감사함. 이전 행은 비용 집계용으로 남긴다)
+        rs = [r for r in allrs if r["run_id"] == allrs[-1]["run_id"]]
         ok = [r for r in rs if r["vlm_class"]]
         g, c, rd = _vlm_vote([r["vlm_group"] for r in ok]), _vlm_vote([r["vlm_class"] for r in ok]), _vlm_vote([r["vlm_radar"] for r in ok])
         anom = sorted({a for r in ok for a in json.loads(r["vlm_anomalies"] or "[]")})
@@ -1743,7 +1746,8 @@ def vlm_map(con):
         confs = [r["vlm_class_conf"] for r in ok]
         out[sd] = dict(group=g, cls=c, radar=rd, conf=(Counter(confs).most_common(1)[0][0] if confs else None),
                        anom=[VLM_ANOM_LABEL.get(a, a) for a in anom], desc=(ok[0]["vlm_description"] if ok else (rs[0]["error"] or "")),
-                       n=len(rs), agree=agree, at=rs[-1]["created_at"], frames=rs, cost=sum(r["cost_usd"] or 0 for r in rs),
+                       n=len(rs), agree=agree, at=rs[-1]["created_at"], frames=rs, cost=sum(r["cost_usd"] or 0 for r in allrs),
+                       redone=len(allrs) - len(rs),                              # 다시 감사해 대체된 이전 프레임 수
                        tl=any("/timelapse/" in (r["frame"] or "") for r in rs))    # 복원 세션: 원본 프레임 대신 타임랩스 사진으로 본 의견
     return out
 
@@ -1937,7 +1941,7 @@ INFER_DETAIL = """
 {% if vlm %}
 <h2>VLM 독립 2차 의견 <span class="muted small">Claude Opus 5.5 · {% if vlm.tl %}대표 이미지 15장 + 이 구간의 타임랩스 사진만 보고 판정(판정 결과 미제공 · 사진에 찍힌 홀 점은 무시하도록 지시 — 복원 세션은 원본 프레임이 없음){% else %}대표 이미지 15장 + 원본 RGB 만 보고 판정(판정 결과·홀 점 미제공){% endif %} · 세션 다수결
   <b class="{{ 'ok' if vlm.agree else ('warn' if vlm.agree is false else '') }}">{{ vlm.group }} / {{ vlm.cls }} / 레이더 {{ vlm.radar }}</b>{% if vlm.agree is false %} <span class="warn">≠ 판정</span>{% endif %}
-  · ${{ '%.3f' % vlm.cost }}</span></h2>
+  · ${{ '%.3f' % vlm.cost }}{% if vlm.redone %} · 다시 감사함(이전 {{ vlm.redone }}장 대체){% endif %}</span></h2>
 <div class="tbl wrap"><table><tr><th>프레임</th><th>형상군 / 클래스 (확신)</th><th>레이더</th><th>이상</th><th>설명</th><th>근거</th></tr>
 {% for f in vlm.frames %}<tr><td class="small">{{ f.frame.split('/')[-1] }}<br><span class="muted">{{ (f.created_at or '')[5:16] }}</span></td>
   <td>{{ f.vlm_group }} / {{ f.vlm_class }} <span class="muted small">({{ f.vlm_class_conf }})</span></td><td>{{ f.vlm_radar }}</td>
