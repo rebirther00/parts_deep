@@ -20,6 +20,7 @@ DOOR = os.path.dirname(HERE)
 CERT = os.path.join(DOOR, 'report', 'cert_test')
 STATE = os.path.join(CERT, 'latest.json')
 PY = sys.executable
+SPLIT_VERSION = 3      # tools/cert_split.py 가 만드는 분할 파일의 판
 
 
 def sha256(path):
@@ -71,14 +72,15 @@ def summary(tag, kind):
     g = json.load(open(gp, encoding='utf-8')) if os.path.exists(gp) else None
     bar = '═' * 66
     print(f"\n{bar}\n {kind} 결과 — 시드 {r['split_seed']} · 테스트 {r['sessions']['n']}세션 {n:,}장 · {r['elapsed_s']:.0f}초\n{bar}")
-    print(f"  공식 인식율 (홀 판별기 + CNN 폴백)   {y['accuracy']:6.2f}%   {y['correct']:,} / {n:,}")
-    print(f"  홀 판별기 단독 (보류 = 오답)         {h['accuracy_all']:6.2f}%   판정 {h['judged']:,}장 · 보류 {n - h['judged']:,}장 · 판정 정확도 {h['accuracy_judged']:.2f}%")
-    print(f"  CNN 단독 (참고)                      {c['accuracy']:6.2f}%   {c['correct']:,} / {n:,}")
-    print(f"  세션 다수결 (참고)                   {r['sessions']['correct']} / {r['sessions']['n']}")
-    print(f"  하이브리드 오답 {n - y['correct']:,}장" + (f" · 보류·오판 사진 {g['n_images']}장" if g else ''))
-    print(f"  실행 {r['started_at']} → {r['finished_at']} · 코드 git {r['env'].get('git')}")
-    print(f"  분할 파일 sha256  {r['split_sha256']}  ({r['split_file']})")
-    print(f"  결과 파일 sha256  {sha256(os.path.join(d, 'results.json'))}  (report/cert_test/runs/{tag}/results.json)")
+    # 보고 페이지와 같은 말을 쓴다: 주 판정기 = 홀 간격으로 판정, 보조 판정기 = 사진 전체 모습으로 판정(주 판정기가 보류했을 때만)
+    print(f"  공식 인식율 — 최종 판정 (주 판정기 + 보조 판정기)   {y['accuracy']:6.2f}%   {y['correct']:,} / {n:,}")
+    print(f"  주 판정기만 썼을 때 (보류는 오답으로 계산)         {h['accuracy_all']:6.2f}%   답한 영상 {h['judged']:,}장 · 보류 {n - h['judged']:,}장")
+    print(f"  보조 판정기만 썼을 때 (참고)                       {c['accuracy']:6.2f}%   {c['correct']:,} / {n:,}")
+    print(f"  세션 단위로 본 결과 (참고)                         {r['sessions']['correct']} / {r['sessions']['n']}")
+    print(f"  최종 판정이 틀린 영상 {n - y['correct']:,}장" + (f" · 판정 보류·오판 사진 {g['n_images']}장" if g else ''))
+    print(f"  실행 {r['started_at']} → {r['finished_at']} · 프로그램 버전(git) {r['env'].get('git')}")
+    print(f"  테스트 추출 결과 파일 지문(sha256)  {r['split_sha256']}  ({r['split_file']})")
+    print(f"  결과 파일 지문(sha256)              {sha256(os.path.join(d, 'results.json'))}  (report/cert_test/runs/{tag}/results.json)")
     return r
 
 
@@ -103,7 +105,7 @@ def main():
         print(f"\n  보고 페이지  file://{page}")
         return
 
-    print('도어 판별 성능지표 입회 시험 — 인식율 (분할 → 추론 → 보고 페이지)\n')
+    print('도어 판별 성능지표 입회 시험 — 인식율 (테스트 자료 뽑기 → 시험 실행 → 보고 페이지)\n')
     if not (a.mock or a.witness):
         k = ask('실행 종류를 고르세요.  1) 모의 입회(연습)   2) 입회 당일   [1]: ', '1')
         if k not in ('1', '2'):
@@ -112,7 +114,7 @@ def main():
     kind = '입회 당일' if a.witness else '모의 입회'
     seed = a.seed
     while seed is None:
-        s = ask(f'{kind} — 분할 시드(0 이상의 정수)를 입력하세요: ')
+        s = ask(f'{kind} — 시드(0 이상의 정수)를 입력하세요: ')
         if s.isdigit():
             seed = int(s)
         elif not s:
@@ -131,15 +133,25 @@ def main():
 
     # 1) 분할 — 같은 시드의 분할 파일이 있으면 그대로 쓴다(다시 만들면 생성 시각이 바뀌어 해시가 달라진다)
     split_name = f'split_{seed}.json'; split_path = os.path.join(CERT, split_name)
-    print(f"\n[1/3] 분할 — 시드 {seed}")
+    print(f"\n[1/3] 테스트 자료 뽑기 — 시드 {seed}")
+    old_ver = json.load(open(split_path, encoding='utf-8')).get('version', 1) if os.path.exists(split_path) else SPLIT_VERSION
+    if old_ver < SPLIT_VERSION:
+        # 옛 규칙으로 만든 분할은 그대로 쓰지 않고 다시 만든다(옛 파일은 .v<판> 으로 보관).
+        #   version 1: 정정 전 라벨을 정답으로 씀 → 옳은 판정이 오답으로 채점될 수 있음 (2026-12-03 수정)
+        #   version 2: 홀 검출 모델이 학습에 쓴 35세션이 테스트 후보에 들어 있음 (2026-12-09 수정)
+        for ext in ('.json', '.csv', '.json.sha256'):
+            old = os.path.join(CERT, f'split_{seed}{ext}')
+            if os.path.exists(old):
+                os.replace(old, os.path.join(CERT, f'split_{seed}.v{old_ver}{ext}'))
+        print(f"  같은 시드의 분할 파일이 옛 규칙(version {old_ver})으로 만들어져 있어 다시 만듭니다. 옛 파일은 split_{seed}.v{old_ver}.* 로 보관.")
     if os.path.exists(split_path):
         print(f"  이미 있는 분할 파일을 그대로 씁니다: {split_name}")
     else:
         run([PY, os.path.join(HERE, 'cert_split.py'), '--seed', str(seed)])
-    print(f"  분할 파일 sha256  {sha256(split_path)}")
+    print(f"  테스트 추출 결과 파일 지문(sha256)  {sha256(split_path)}")
 
     # 2) 추론
-    print(f"\n[2/3] 추론 — 태그 {tag} (4~5분)")
+    print(f"\n[2/3] 시험 실행 — 실행 이름 {tag} (4~5분)")
     cmd = [PY, os.path.join(HERE, 'cert_eval.py'), '--split', split_path, '--tag', tag]
     if a.limit_sessions:
         cmd += ['--limit-sessions', str(a.limit_sessions)]

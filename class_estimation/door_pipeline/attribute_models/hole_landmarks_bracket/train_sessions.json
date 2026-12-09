@@ -1,0 +1,993 @@
+{
+ "kind": "hole_train_sessions",
+ "model": "attribute_models/hole_landmarks_bracket/model.pth",
+ "model_sha256": "c8e3761d8b5eaf265f1337e9ca88e604f1c554810837a7e1944a01e93d37cb59",
+ "trained": "2026-09-23 (door_partno/16_train_hole_landmarks.py, 첫 run = --include-unsplit)",
+ "note": "role=train 은 가중치 학습, role=val 은 에폭 선택에 쓴 세션. split_at_training 이 null 인 세션은 학습 당시 DB split 이 없던 세션으로, CNN 은 학습하지 않았지만 이 모델은 학습에 썼다. 사람 라벨 103장(실험실 87장 + 2026-08-10 시험 촬영 16장)은 평가 대상 세션이 아니라 목록에 없다.",
+ "counts": {
+  "train_items": 2774,
+  "human_items": 87,
+  "pseudo_items": 2687,
+  "val_items": 427,
+  "human_holdout_items": 16,
+  "test_items_excluded": 446,
+  "train_sessions": 140,
+  "val_sessions": 22,
+  "unsplit_train_sessions": 35,
+  "unsplit_train_items": 663
+ },
+ "sessions": [
+  {
+   "session_dir": "20260827/E25_door_LH_RR/s_151840",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E25_door_LH_RR/s_173917",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E25_door_LH_RR/s_185203",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E25_door_RH/s_073428",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 7
+  },
+  {
+   "session_dir": "20260828/E25_door_RH/s_073451",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E25_door_RH/s_081059",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E25_door_RH/s_085518",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E30_E38_door_RH/s_153953",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E30_door_LH_FRT/s_164849",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E30_door_LH_RR/s_125907",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E30_door_LH_RR/s_133831",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260828/E38_door_LH_RR/s_122557",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E25_door_RH/s_072809",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E25_door_RH/s_080246",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E30_E38_door_RH/s_134143",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E30_E38_door_RH/s_143405",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E30_E38_door_RH/s_151323",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E30_E38_door_RH/s_153733",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_FRT/s_170923",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_FRT/s_173924",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_FRT/s_183313",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 5
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_FRT/s_185734",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_RR/s_104040",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260831/E38_door_LH_RR/s_122439",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_E38_door_RH/s_133500",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_E38_door_RH/s_143118",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_E38_door_RH/s_154005",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_FRT/s_071357",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_FRT/s_074126",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_FRT/s_165431",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_FRT/s_173308",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_RR/s_100737",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E30_door_LH_RR/s_150706",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E38_door_LH_FRT/s_162847",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260901/E38_door_LH_RR/s_124406",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_FRT/s_132914",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_FRT/s_141947",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_RR/s_073940",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_RR/s_081004",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_RR/s_084820",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_LH_RR/s_151748",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_RH/s_094526",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_RH/s_102021",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_RH/s_121413",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E25_door_RH/s_171449",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260903/E30_E38_door_RH/s_183216",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 18
+  },
+  {
+   "session_dir": "20260903/E30_E38_door_RH/s_193550",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260903/E30_door_LH_RR/s_151736",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 3
+  },
+  {
+   "session_dir": "20260903/E30_door_LH_RR/s_183159",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 7
+  },
+  {
+   "session_dir": "20260904/E25_door_LH_FRT/s_132137",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E25_door_LH_RR/s_145031",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E25_door_LH_RR/s_151936",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260904/E25_door_RH/s_082158",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260904/E25_door_RH/s_164143",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E25_door_RH/s_171428",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E30_door_LH_FRT/s_075009",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E30_door_LH_RR/s_182626",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260904/E38_door_LH_RR/s_185819",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E25_door_LH_FRT/s_150506",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E25_door_LH_RR/s_072121",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E25_door_LH_RR/s_142708",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E30_E38_door_RH/s_103743",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E30_E38_door_RH/s_123457",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E30_door_LH_FRT/s_131434",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E30_door_LH_RR/s_094738",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260905/E30_door_LH_RR/s_123451",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 1
+  },
+  {
+   "session_dir": "20260905/E38_door_LH_RR/s_084706",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260907/E25_door_LH_RR/s_130029",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260907/E30_door_LH_FRT/s_155421",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260907/E30_door_LH_RR/s_145148",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260909/E30_E38_door_RH/s_103647",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260909/E30_E38_door_RH/s_122107",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260909/E30_E38_door_RH/s_151416",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E25_door_LH_RR/s_150606",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E25_door_RH/s_183831",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E30_E38_door_RH/s_085608",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E30_E38_door_RH/s_124958",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E30_E38_door_RH/s_135247",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E30_E38_door_RH/s_193612",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260910/E30_door_LH_RR/s_081310",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E38_door_LH_FRT/s_190535",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260910/E38_door_LH_RR/s_173049",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E25_door_LH_RR/s_081146",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E25_door_LH_RR/s_084836",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E25_door_RH/s_093557",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E25_door_RH/s_121954",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_E38_door_RH/s_074407",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_E38_door_RH/s_143105",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_E38_door_RH/s_152046",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_E38_door_RH/s_154854",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_door_LH_FRT/s_164447",
+   "role": "val",
+   "split_at_training": "val",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E30_door_LH_FRT/s_171006",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260911/E38_door_LH_FRT/s_145644",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260911/E38_door_LH_RR/s_134448",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E25_door_LH_FRT/s_094850",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E25_door_LH_FRT/s_103329",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E25_door_LH_RR/s_072537",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 18
+  },
+  {
+   "session_dir": "20260912/E25_door_LH_RR/s_080202",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E25_door_LH_RR/s_142944",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260912/E25_door_RH/s_085751",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E25_door_RH/s_145852",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E30_E38_door_RH/s_132609",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260912/E30_door_LH_RR/s_123706",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_LH_RR/s_121607",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_LH_RR/s_130854",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_LH_RR/s_134326",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_LH_RR/s_181822",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_RH/s_124221",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_RH/s_143126",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E25_door_RH/s_145523",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E30_E38_door_RH/s_172158",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E30_door_LH_RR/s_080437",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E30_door_LH_RR/s_084733",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E30_door_LH_RR/s_170035",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E38_door_LH_FRT/s_163901",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E38_door_LH_RR/s_101641",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260914/E38_door_LH_RR/s_152858",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E25_door_LH_RR/s_185839",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E25_door_RH/s_083844",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E30_E38_door_RH/s_105440",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E30_door_LH_RR/s_101116",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E38_door_LH_FRT/s_080019",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E38_door_LH_RR/s_071053",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260915/E38_door_LH_RR/s_193928",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260916/E25_door_LH_FRT/s_135409",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260916/E25_door_LH_RR/s_125051",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260916/E25_door_RH/s_132345",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260916/E30_door_LH_FRT/s_093909",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260916/E30_door_LH_RR/s_075306",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260916/E38_door_LH_FRT/s_091851",
+   "role": "train",
+   "split_at_training": "train",
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_LH_RR/s_092119",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_LH_RR/s_095747",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_LH_RR/s_122607",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260917/E25_door_LH_RR/s_125429",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_LH_RR/s_153907",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_RH/s_074245",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E25_door_RH/s_103841",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E30_E38_door_RH/s_133729",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E38_door_LH_RR/s_170221",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260917/E38_door_LH_RR/s_173807",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E25_door_RH/s_080409",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E30_E38_door_RH/s_095707",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E30_E38_door_RH/s_101954",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 19
+  },
+  {
+   "session_dir": "20260918/E30_door_LH_FRT/s_130044",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E30_door_LH_FRT/s_132636",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E30_door_LH_RR/s_105355",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260918/E30_door_LH_RR/s_122814",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260921/E38_door_LH_RR/s_155719",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 5
+  },
+  {
+   "session_dir": "20260922/E25_door_LH_RR/s_135225",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E25_door_LH_RR/s_144307",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E25_door_RH/s_151323",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E25_door_RH/s_154542",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E30_E38_door_RH/s_084434",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E30_E38_door_RH/s_094707",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E30_E38_door_RH/s_103147",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E30_door_LH_RR/s_163059",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E38_door_LH_FRT/s_122130",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E38_door_LH_FRT/s_124410",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E38_door_LH_FRT/s_130857",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260922/E38_door_LH_RR/s_080559",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 1
+  },
+  {
+   "session_dir": "20260922/E38_door_LH_RR/s_081005",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  },
+  {
+   "session_dir": "20260923/E30_E38_door_RH/s_072354",
+   "role": "train",
+   "split_at_training": null,
+   "n_frames": 20
+  }
+ ]
+}

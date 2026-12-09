@@ -182,9 +182,10 @@ def main():
     json.dump(res, open(jp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(jp + '.sha256', 'w').write(f"{sha256(jp)}  results.json\n")
     print(f"\n[{a.tag}] 테스트 {len(sess)}세션 {n}장 ({res['elapsed_s']}s)")
-    print(f"  홀 판별기 단독: 인식율 {res['hole']['accuracy_all']}% (정답 {res['hole']['correct']}/{n}, 판정 {len(judged)} = {res['hole']['judged_rate']}%, 판정 정확도 {res['hole']['accuracy_judged']}%, unknown {res['hole']['unknown']})")
-    print(f"  홀 + CNN 폴백   : 인식율 {res['hybrid']['accuracy']}% (정답 {res['hybrid']['correct']}/{n}, CNN 사용 {res['hybrid']['from_cnn']}장 중 정답 {res['hybrid']['cnn_correct_when_used']})")
-    print(f"  CNN 단독(참고)  : {res['cnn_alone']['accuracy']}%   세션 다수결 {res['sessions']['correct']}/{res['sessions']['n']}")
+    # 보고 페이지와 같은 말: 주 판정기 = 홀 판별기(홀 간격), 보조 판정기 = CNN 폴백(사진 전체 모습)
+    print(f"  최종 판정(주 + 보조 판정기): 인식율 {res['hybrid']['accuracy']}% (정답 {res['hybrid']['correct']}/{n}, 보조 판정기가 답한 {res['hybrid']['from_cnn']}장 중 정답 {res['hybrid']['cnn_correct_when_used']})")
+    print(f"  주 판정기만(보류 = 오답)   : 인식율 {res['hole']['accuracy_all']}% (정답 {res['hole']['correct']}/{n}, 답한 영상 {len(judged)} = {res['hole']['judged_rate']}%, 답한 것 중 정답 {res['hole']['accuracy_judged']}%, 미등록 판정 {res['hole']['unknown']})")
+    print(f"  보조 판정기만(참고)        : {res['cnn_alone']['accuracy']}%   세션 단위 {res['sessions']['correct']}/{res['sessions']['n']}")
     print(f"  저장 {out_dir}")
     try:        # 입회 보고용 보류·오판 사진(결과 수치와 무관, 실패해도 평가 결과는 그대로)
         import cert_gallery
