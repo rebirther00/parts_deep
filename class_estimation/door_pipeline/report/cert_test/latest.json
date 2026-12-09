@@ -1,7 +1,7 @@
 {
- "split": "split_20261106.json",
- "run": "rehearsal_20261106",
- "mock": "witness_20261203",
+ "split": "split_20261209.json",
+ "run": "rehearsal_20261209",
+ "mock": "mock_20261209_seed1",
  "infer": "20261203",
  "witness": null,
  "witness_split": null,

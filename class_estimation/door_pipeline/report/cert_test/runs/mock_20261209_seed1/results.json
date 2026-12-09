@@ -1,0 +1,397 @@
+{
+ "kind": "cert_eval",
+ "tag": "mock_20261209_seed1",
+ "started_at": "2026-12-09 16:49:49",
+ "finished_at": "2026-12-09 16:53:37",
+ "elapsed_s": 227.6,
+ "split_file": "report/cert_test/split_1.json",
+ "split_sha256": "2961ce7482599629c7abb4c5eb18220a390299b5b84669f37cdd678fc764b3ea",
+ "split_seed": 1,
+ "n_sessions": 111,
+ "n_frames": 2241,
+ "classes": [
+  "E23_door_LH_FRT",
+  "E25_door_LH_FRT",
+  "E25_door_LH_RR",
+  "E25_door_RH",
+  "E30_E38_door_RH",
+  "E30_door_LH_FRT",
+  "E30_door_LH_RR",
+  "E38_door_LH_FRT",
+  "E38_door_LH_RR"
+ ],
+ "mirror": "datasets_factory_collect",
+ "sessions_without_frames": 0,
+ "frames_missing_local": 0,
+ "hole": {
+  "judged": 2233,
+  "judged_rate": 99.64,
+  "correct": 2233,
+  "accuracy_all": 99.64,
+  "accuracy_judged": 100.0,
+  "unknown": 0,
+  "gates": {
+   "ok": 2233,
+   "pose_warn": 7,
+   "no_corner": 1
+  }
+ },
+ "hybrid": {
+  "correct": 2241,
+  "accuracy": 100.0,
+  "from_hole": 2233,
+  "from_cnn": 8,
+  "cnn_correct_when_used": 8
+ },
+ "cnn_alone": {
+  "correct": 2156,
+  "accuracy": 96.21
+ },
+ "per_class": {
+  "E23_door_LH_FRT": {
+   "n": 20,
+   "hole_correct": 20,
+   "hybrid_correct": 20
+  },
+  "E25_door_LH_FRT": {
+   "n": 60,
+   "hole_correct": 60,
+   "hybrid_correct": 60
+  },
+  "E25_door_LH_RR": {
+   "n": 431,
+   "hole_correct": 431,
+   "hybrid_correct": 431
+  },
+  "E25_door_RH": {
+   "n": 413,
+   "hole_correct": 406,
+   "hybrid_correct": 413
+  },
+  "E30_E38_door_RH": {
+   "n": 446,
+   "hole_correct": 445,
+   "hybrid_correct": 446
+  },
+  "E30_door_LH_FRT": {
+   "n": 260,
+   "hole_correct": 260,
+   "hybrid_correct": 260
+  },
+  "E30_door_LH_RR": {
+   "n": 300,
+   "hole_correct": 300,
+   "hybrid_correct": 300
+  },
+  "E38_door_LH_FRT": {
+   "n": 131,
+   "hole_correct": 131,
+   "hybrid_correct": 131
+  },
+  "E38_door_LH_RR": {
+   "n": 180,
+   "hole_correct": 180,
+   "hybrid_correct": 180
+  }
+ },
+ "env": {
+  "host": "koceti-5090",
+  "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "torch": "2.9.1+cu130",
+  "cuda": "13.0",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "git": "8ab44c0",
+  "hole_model": "attribute_models/hole_landmarks_bracket/model.pth",
+  "hole_model_sha256": "c8e3761d8b5eaf265f1337e9ca88e604f1c554810837a7e1944a01e93d37cb59",
+  "cnn_model": "artifacts/rgbe_noaux_448_seed916_datasets_factory_v2/model.pth",
+  "cnn_model_sha256": "318893c46669a096b3a17273147d720e123ca0e956fbc69d30393a25679b7579",
+  "scale_mode": "pixel"
+ },
+ "sessions": {
+  "n": 111,
+  "correct": 111
+ },
+ "confusion": {
+  "hole": {
+   "rows": [
+    "E23_door_LH_FRT",
+    "E25_door_LH_FRT",
+    "E25_door_LH_RR",
+    "E25_door_RH",
+    "E30_E38_door_RH",
+    "E30_door_LH_FRT",
+    "E30_door_LH_RR",
+    "E38_door_LH_FRT",
+    "E38_door_LH_RR"
+   ],
+   "cols": [
+    "E23_door_LH_FRT",
+    "E25_door_LH_FRT",
+    "E25_door_LH_RR",
+    "E25_door_RH",
+    "E30_E38_door_RH",
+    "E30_door_LH_FRT",
+    "E30_door_LH_RR",
+    "E38_door_LH_FRT",
+    "E38_door_LH_RR",
+    "unknown",
+    "보류"
+   ],
+   "M": [
+    [
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     60,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     431,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     406,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     7
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     445,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     260,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     300,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     131,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     0,
+     0
+    ]
+   ]
+  },
+  "hybrid": {
+   "rows": [
+    "E23_door_LH_FRT",
+    "E25_door_LH_FRT",
+    "E25_door_LH_RR",
+    "E25_door_RH",
+    "E30_E38_door_RH",
+    "E30_door_LH_FRT",
+    "E30_door_LH_RR",
+    "E38_door_LH_FRT",
+    "E38_door_LH_RR"
+   ],
+   "cols": [
+    "E23_door_LH_FRT",
+    "E25_door_LH_FRT",
+    "E25_door_LH_RR",
+    "E25_door_RH",
+    "E30_E38_door_RH",
+    "E30_door_LH_FRT",
+    "E30_door_LH_RR",
+    "E38_door_LH_FRT",
+    "E38_door_LH_RR",
+    "unknown"
+   ],
+   "M": [
+    [
+     20,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     60,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     431,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     413,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     446,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     260,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     300,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     131,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180,
+     0
+    ]
+   ]
+  }
+ }
+}

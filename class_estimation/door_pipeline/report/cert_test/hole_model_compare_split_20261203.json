@@ -1,0 +1,115 @@
+{
+ "kind": "hole_model_compare",
+ "split_file": "report/cert_test/split_20261203.json",
+ "split_sha256": "c48797a8d644dc11c3f6f8b503164c5aef3099e1d13a00252d4931a594a120fe",
+ "split_seed": 20261203,
+ "made_at": "2026-12-09 16:56:24",
+ "models": {
+  "deployed": {
+   "file": "attribute_models/hole_landmarks_bracket/model.pth",
+   "sha256": "c8e3761d8b5eaf265f1337e9ca88e604f1c554810837a7e1944a01e93d37cb59",
+   "label": "배포 모델(35세션 포함 학습)"
+  },
+  "blind": {
+   "file": "../door_partno/attribute_models/hole_landmarks_bracket_blind/model.pth",
+   "sha256": "9099cdb5db96b16cba135b7298e0d02a71729af80697f22dd561afa5639d01b6",
+   "label": "35세션을 빼고 학습한 모델"
+  },
+  "legacy": {
+   "file": "attribute_models/hole_landmarks/model.pth",
+   "sha256": "f38744da8d8d681734b310daae5864aff049613dfc11cf282d07577bcaa107a7",
+   "label": "원래 모델(사람 라벨만)"
+  }
+ },
+ "all": {
+  "frames": 2217,
+  "sessions": 111,
+  "deployed": {
+   "judged": 2217,
+   "abstain": 0,
+   "correct": 2217,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "blind": {
+   "judged": 2217,
+   "abstain": 0,
+   "correct": 2217,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "legacy": {
+   "judged": 2216,
+   "abstain": 1,
+   "correct": 2216,
+   "wrong": 0,
+   "accuracy_all": 99.95
+  }
+ },
+ "overlap": {
+  "frames": 368,
+  "sessions": 19,
+  "deployed": {
+   "judged": 368,
+   "abstain": 0,
+   "correct": 368,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "blind": {
+   "judged": 368,
+   "abstain": 0,
+   "correct": 368,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "legacy": {
+   "judged": 368,
+   "abstain": 0,
+   "correct": 368,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  }
+ },
+ "no_overlap": {
+  "frames": 1849,
+  "sessions": 92,
+  "deployed": {
+   "judged": 1849,
+   "abstain": 0,
+   "correct": 1849,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "blind": {
+   "judged": 1849,
+   "abstain": 0,
+   "correct": 1849,
+   "wrong": 0,
+   "accuracy_all": 100.0
+  },
+  "legacy": {
+   "judged": 1848,
+   "abstain": 1,
+   "correct": 1848,
+   "wrong": 0,
+   "accuracy_all": 99.95
+  }
+ },
+ "vs_deployed": {
+  "blind": {
+   "verdict_differs": 0,
+   "n": 2217,
+   "D_median_mm": 0.05,
+   "D_abs_p95_mm": 0.59,
+   "D_abs_max_mm": 1.25
+  },
+  "legacy": {
+   "verdict_differs": 1,
+   "n": 2217,
+   "D_median_mm": -0.26,
+   "D_abs_p95_mm": 1.93,
+   "D_abs_max_mm": 607.9
+  }
+ }
+}
