@@ -5,7 +5,8 @@ and a reviewer read the wrong number. This script compares every sentence of the
 by column and across the full width, ignoring whitespace. A sentence that is only interrupted by a column or page break is not reported.
 
 Run: python3 scripts/check_pdf_text.py manuscript/X.md manuscript/X.pdf [--review]
-Exit status 1 when text is lost or changed. --review skips the author block and the acknowledgement, which the blind copy omits.
+Exit status 1 when text is lost or changed. Since 12/17 the first page carries the template's ARTICLE INFO box beside
+the abstract (a third reading splits each page at 37.5 % of its width) and the keywords are checked one by one. --review skips the author block and the acknowledgement, which the blind copy omits.
 """
 import html
 import re
@@ -41,14 +42,16 @@ def pdf_text(pdf):
     lines with wide word gaps.
     """
     xml = subprocess.run(['pdftotext', '-bbox', pdf, '-'], capture_output=True, text=True, check=True).stdout
-    columns, full = [], []
+    columns, full, front = [], [], []
     for page in re.finditer(r'(?s)<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', xml):
         half = float(page.group(1)) / 2
         words = [(float(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4)), html.unescape(m.group(5)))
                  for m in re.finditer(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)</word>', page.group(3))]
         columns += lines_of([w for w in words if w[0] < half]) + lines_of([w for w in words if w[0] >= half])
         full += lines_of(words)
-    return ''.join(columns) + ''.join(full)
+        box = 0.375 * float(page.group(1))                         # 12/17: template front box, ARTICLE INFO | ABSTRACT
+        front += lines_of([w for w in words if w[0] < box]) + lines_of([w for w in words if w[0] >= box])
+    return ''.join(columns) + ''.join(full) + ''.join(front)
 
 
 def norm(text):
@@ -68,6 +71,9 @@ def sentences(md, review):
             continue
         if line.startswith('!['):
             line = line[2:line.index('](')]
+        if line.startswith('Key Words:'):                           # 12/17: listed one per line in the ARTICLE INFO box
+            yield from (k.strip() for k in line.split(':', 1)[1].split(','))
+            continue
         for sent in re.split(r'(?<=[.다])\s+', line):
             if len(norm(sent)) >= 8:
                 yield sent

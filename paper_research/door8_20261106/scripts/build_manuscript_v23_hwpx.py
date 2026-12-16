@@ -14,6 +14,10 @@ v4 change: subscript markup is _{x} (v3 used ~x~, which collided with "~" ranges
    section heading pPr46/cPr63, sub-heading pPr47/cPr52, body pPr45/cPr51, citation superscript cPr59,
    captions pPr48|pPr5/cPr68, references heading pPr50/cPr77, references pPr27/cPr46.
 3) Figures use the column-width versions (figures/v3c_*, v4c_*), English captions; tables are English.
+4) 12/17 template check: body tables take the template sample table's own cell borders (grid lines, double top rule,
+   open left and right sides: borderFill 6/7/8 for the head row, 9/5/10 below), and the corresponding-author note of the
+   template ("* Corresponding author." over a short rule, bottom of the first-page left column) is a floating box anchored
+   in the first body paragraph. The blind copy keeps only the label, as the template asks ("최종 파일 업로드 시 작성").
 """
 import copy
 import re
@@ -244,7 +248,47 @@ def insert_reference_tables(mid, workdir, refs, doc_title):
 AUTHORS_KO = [('이민수', '*'), ('이진호', ''), ('신희영', ''), ('신영일', '')]
 AUTHORS_EN = [('Minsu Lee', '*'), ('Jinho Lee', ''), ('Heeyoung Shin', ''), ('Youngil Shin', '')]
 AFFILIATION = 'Korea Construction Equipment Technology Institute, 36 Sandan-ro, Gunsan-si, Jeonbuk State 54004, Republic of Korea'
-CORRESPONDING = ' Corresponding author. E-mail address: minsu.lee@koceti.re.kr (Minsu Lee)'
+CORRESPONDING_EMAIL = 'E-mail address: minsu.lee@koceti.re.kr (Minsu Lee).'
+GRID_TABLE, GRID_HEAD, GRID_BODY = '4', ('6', '7', '8'), ('9', '5', '10')    # template sample table (left edge, inner, right edge)
+
+
+def grid_fill(ri, ci, ncol):
+    row = GRID_HEAD if ri == 0 else GRID_BODY
+    return row[0] if ci == 0 else row[2] if ci == ncol - 1 else row[1]
+
+
+def corresponding_note(doc, first, blind):
+    """Template rows 32-33 of the first-page table: '* Corresponding author.' over a 0.2 mm rule (borderFill 16), the e-mail
+    line below. Here a floating box at the bottom of the first page's left column (anchored in the first body paragraph)."""
+    black = doc.ensure_run_style(base_char_pr_id='69', color='#000000')
+    rows = 1 if blind else 2
+    t = first.add_table(rows, 2, width=COL_WIDTH - 400, border_fill_id_ref='1', char_pr_id_ref=black)
+    t.set_column_widths([10500, COL_WIDTH - 400 - 10500])
+    t.set_cell_text(0, 0, '* Corresponding author.'); t.set_cell_text(0, 1, '')
+    t.set_cell_border_fill(0, 0, '16'); t.set_cell_border_fill(0, 1, '1')
+    if not blind:
+        t.set_cell_text(1, 0, CORRESPONDING_EMAIL); t.set_cell_text(1, 1, '')
+        t.set_cell_border_fill(1, 0, '1'); t.set_cell_border_fill(1, 1, '1')
+        t.merge_cells(1, 0, 1, 1)
+    for par in (p for tc in t.element.iter(HP + 'tc') for p in tc.iter(HP + 'p')):
+        par.set('paraPrIDRef', '30')
+        for run in par.iter(HP + 'run'):
+            run.set('charPrIDRef', str(black))
+    heights = (1500, 1100)                                   # template row 32: text 567 below the rule
+    for tc in t.element.iter(HP + 'tc'):
+        r = int(tc.find('hp:cellAddr', NS).get('rowAddr'))
+        tc.set('hasMargin', '1')
+        tc.find('hp:cellSz', NS).set('height', str(heights[r]))
+        mar = tc.find('hp:cellMargin', NS)
+        for k, v in dict(left='0', right='0', top='450' if r == 0 else '0', bottom='0').items():
+            mar.set(k, v)
+    t.element.find('hp:sz', NS).set('height', str(sum(heights[:rows])))
+    t.element.set('textWrap', 'TOP_AND_BOTTOM'); t.element.set('pageBreak', 'NONE')
+    pos = t.element.find('hp:pos', NS)
+    for k, v in dict(treatAsChar='0', affectLSpacing='0', flowWithText='1', allowOverlap='0', holdAnchorAndSO='0',
+                     vertRelTo='PAGE', horzRelTo='COLUMN', vertAlign='BOTTOM', horzAlign='LEFT',
+                     vertOffset='0', horzOffset='0').items():
+        pos.set(k, v)
 
 
 def fill_authors(doc, front):
@@ -263,9 +307,7 @@ def fill_authors(doc, front):
     names(8, AUTHORS_EN, '103', '104')
     front.set_cell_text(10, 0, '')
     cell = front.cell(10, 0); p = cell.paragraphs[0]
-    p.add_run(AFFILIATION, char_pr_id_ref=black('99', it=True))
-    q = cell.add_paragraph('', para_pr_id_ref=p.element.get('paraPrIDRef'))
-    q.add_run('*', char_pr_id_ref=black('98', True, True)); q.add_run(CORRESPONDING, char_pr_id_ref=black('99', it=True))
+    p.add_run(AFFILIATION, char_pr_id_ref=black('99', it=True))      # 12/17: the corresponding author moved to the template's note
 
 
 def build():
@@ -289,11 +331,9 @@ def build():
         cell_cpr = doc.ensure_run_style(size=8, base_char_pr_id=S['ref'][1])
         cell_bold = doc.ensure_run_style(size=8, bold=True, base_char_pr_id=S['ref'][1])
         none_fill = doc.ensure_border_fill(border_color='#FFFFFF', border_width='0.1 mm', active_borders=[])
-        lines_fill = doc.ensure_border_fill(border_color='#000000', border_width='0.12 mm', active_borders=['top', 'bottom'])
-        head_fill = doc.ensure_border_fill(border_color='#000000', border_width='0.4 mm', active_borders=['top', 'bottom'],
-                                           border_type='DOUBLE_SLIM')
         first = doc.add_paragraph('', para_pr_id_ref=S['body'][0], char_pr_id_ref=S['body'][1])
         doc.set_columns(2, same_gap=COL_GAP, paragraph=first)
+        corresponding_note(doc, first, REVIEW)
         caption_next = None
         for b in d['blocks']:
             kind = b[0]
@@ -322,7 +362,7 @@ def build():
                 if caption_next:
                     doc.add_paragraph(caption_next, para_pr_id_ref=S['tab'][0], char_pr_id_ref=S['tab'][1]); caption_next = None
                 rows = b[1]
-                t = doc.add_table(len(rows), len(rows[0]), width=COL_WIDTH - 400, border_fill_id_ref=lines_fill,
+                t = doc.add_table(len(rows), len(rows[0]), width=COL_WIDTH - 400, border_fill_id_ref=GRID_TABLE,
                                   char_pr_id_ref=cell_cpr, para_pr_id_ref=S['tab'][0])
                 t.element.set('pageBreak', 'NONE')          # v8: keep each body table in one column (no split)
                 t.set_column_widths(column_weights(rows))
@@ -333,8 +373,7 @@ def build():
                         for par in cell.paragraphs:
                             for run in par.runs:
                                 run.char_pr_id_ref = cell_bold if ri == 0 else cell_cpr
-                        if ri == 0:
-                            t.set_cell_border_fill(ri, ci, head_fill)
+                        t.set_cell_border_fill(ri, ci, grid_fill(ri, ci, len(cells)))
         if d['ack'] and not REVIEW:
             doc.add_paragraph('후 기', para_pr_id_ref=S['h1'][0], char_pr_id_ref=S['h1'][1])
             add_rich(doc, d['ack'], S['body'][0], S['body'][1], styles)
